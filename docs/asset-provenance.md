@@ -17,6 +17,11 @@ La cronologia del repository non documenta ulteriori informazioni sull'origine d
 - Ridimensionata deterministicamente a 1280 × 640 px; dimensione file: 751.341 byte.
 - SHA-256 del file corrente: `2d5f0c1d291d8211e52593732878c0bd6d46895ba7d0c923e110a7c4bd2377c9`.
 
+### Copia pubblicata per i metadati social
+
+- Dal 17 dicembre 2026 lo stesso file è pubblicato, senza modifiche, come `public/og/easypiva-social-preview.png` ed esposto all'URL `https://easypiva.vercel.app/og/easypiva-social-preview.png` usato da `og:image` e `twitter:image`.
+- La copia è byte-identical all'originale (stesso SHA-256 `2d5f0c1d291d8211e52593732878c0bd6d46895ba7d0c923e110a7c4bd2377c9`, 1280 × 640 px); un test automatico verifica l'hash e le dimensioni.
+
 ## Titolarità e riferimenti di terzi
 
 I maintainer rivendicano titolarità esclusivamente sui materiali originali EasyPIVA. La licenza MIT disciplina esclusivamente tali materiali originali messi a disposizione nel repository; questo record non attribuisce titolarità né una licenza separata all'immagine della dashboard.

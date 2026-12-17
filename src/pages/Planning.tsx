@@ -17,6 +17,7 @@ import { motion } from 'motion/react';
 import { buildPlanningProjection } from '@/lib/calculations';
 import { formatCurrency } from '@/lib/format';
 import { warningCopy } from '@/lib/public-copy';
+import { RouteGuide } from '../components/RouteGuide';
 
 const mesi = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
 
@@ -52,7 +53,7 @@ export default function Planning() {
 
       <motion.div
         variants={containerVariants}
-        initial="hidden"
+        initial={false}
         animate="visible"
         className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16"
       >
@@ -212,6 +213,8 @@ export default function Planning() {
           </div>
         </motion.div>
       </motion.div>
+
+      <RouteGuide path="/pianificazione" />
     </div>
   );
 }

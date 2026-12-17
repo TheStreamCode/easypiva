@@ -8,10 +8,18 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useStore } from '@/store/useStore';
+import { useIsClient } from '@/lib/use-is-client';
 import { Info } from 'lucide-react';
 
 export function DisclaimerModal() {
   const { hasAcceptedDisclaimer, acceptDisclaimer } = useStore();
+  // The modal depends on localStorage, so it is mounted only on the client:
+  // the prerendered HTML and the first hydration pass stay identical.
+  const isClient = useIsClient();
+
+  if (!isClient || hasAcceptedDisclaimer) {
+    return null;
+  }
 
   return (
     <Dialog

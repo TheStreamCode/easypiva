@@ -68,6 +68,14 @@ describe('QuotePreview slider', () => {
     expect(screen.getAllByText(new RegExp(`EasyPIVA v${APP_VERSION}`)).length).toBeGreaterThan(0);
   });
 
+  test('renders the quote document title as an H2, never as a page H1', () => {
+    const { container } = render(<QuotePreview quote={baseDraft} />);
+
+    expect(container.querySelectorAll('h1')).toHaveLength(0);
+    const heading = screen.getByRole('heading', { level: 2, name: baseDraft.title });
+    expect(heading.tagName).toBe('H2');
+  });
+
   test('renders a recoverable message instead of crashing when pagination fails', () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 

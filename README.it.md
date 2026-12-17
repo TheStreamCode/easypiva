@@ -104,15 +104,18 @@ npm run ci
 npm audit
 ```
 
-`npm run ci` esegue formattazione, typecheck, lint, test Vitest, build di produzione e test Playwright. Se Chromium non è ancora installato, esegui una volta `npx playwright install chromium`. Gli script disponibili sono documentati in `package.json`; i principali sono `dev`, `dev:e2e`, `typecheck`, `lint`, `test`, `test:e2e`, `build` e `ci`.
+`npm run ci` esegue formattazione, typecheck, lint, test Vitest, build di produzione e le due suite Playwright. Se Chromium non è ancora installato, esegui una volta `npx playwright install chromium`. Gli script disponibili sono documentati in `package.json`; i principali sono `dev`, `dev:e2e`, `typecheck`, `lint`, `test`, `test:e2e`, `test:e2e:seo`, `build` e `ci`.
 
-Stack: React 19, React Router 8, TypeScript 6 e Vite 6; Tailwind CSS v4 e componenti shadcn/ui; Zustand, React Hook Form e Zod; Recharts, motion e jsPDF; Vitest con jsdom e Playwright con Chromium.
+`npm run build` prerenderizza anche le otto route pubbliche, `404.html` e `sitemap.xml` dal registry condiviso. `npm run serve:dist` serve la build `dist/` con le stesse regole di clean URL, trailing slash e 404 usate su Vercel; `npm run test:e2e:seo` verifica l'output statico e `npm run perf:measure` riproduce le misurazioni lab di CLS/LCP. Dettagli in [Rendering SEO e stabilità del layout](docs/seo-rendering.md).
 
-La build statica prodotta in `dist/` viene pubblicata su [Vercel](https://easypiva.vercel.app) dal branch `main`. `vercel.json` gestisce il routing client-side e gli header HTTP di sicurezza; il progetto non utilizza un backend applicativo né variabili d'ambiente runtime.
+Stack: React 19, React Router 8, TypeScript 6 e Vite 8; Tailwind CSS v4 e componenti shadcn/ui; Zustand, React Hook Form e Zod; Recharts, motion e jsPDF; Vitest con jsdom e Playwright con Chromium.
+
+La build statica prodotta in `dist/` viene pubblicata su [Vercel](https://easypiva.vercel.app) dal branch `main`. `vercel.json` serve i file prerenderizzati con clean URL e senza trailing slash, usa `404.html` con status 404 reale e applica gli header HTTP di sicurezza; il progetto non utilizza un backend applicativo né variabili d'ambiente runtime.
 
 Documentazione del repository:
 
 - [Architettura](docs/architecture.md)
+- [Rendering SEO e stabilità del layout](docs/seo-rendering.md)
 - [Privacy e storage locale](docs/privacy-and-storage.md)
 - [Assunzioni fiscali](docs/ADRs/0001-fiscal-assumptions.md)
 - [Versionamento delle assunzioni](docs/fiscal/versioning.md)

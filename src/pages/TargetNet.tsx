@@ -16,6 +16,7 @@ import { calculateTargetNet } from '@/lib/calculations';
 import { formatCurrency } from '@/lib/format';
 import type { ContributionHistory, InpsType } from '@/lib/fiscal-data';
 import { ContributionHistorySelect } from '../components/ContributionHistorySelect';
+import { RouteGuide } from '../components/RouteGuide';
 
 export default function TargetNet() {
   const [nettoMensile, setNettoMensile] = useState(2000);
@@ -57,7 +58,7 @@ export default function TargetNet() {
 
       <motion.div
         variants={containerVariants}
-        initial="hidden"
+        initial={false}
         animate="visible"
         className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16"
       >
@@ -231,6 +232,8 @@ export default function TargetNet() {
           </div>
         </motion.div>
       </motion.div>
+
+      <RouteGuide path="/quanto-fatturare" />
     </div>
   );
 }

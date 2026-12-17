@@ -2,6 +2,7 @@ test-results/
 playwright-report/
 coverage/
 dist/
+.ssr/
 .review/
 .tmp/
 public/fiscal-profile.json

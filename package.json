@@ -37,13 +37,16 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "dev:e2e": "vite --host=127.0.0.1 --port=4173 --strictPort",
-    "build": "vite build",
-    "preview": "vite preview",
-    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "vite build && vite build --ssr src/seo/entry-server.tsx --outDir .ssr --emptyOutDir && tsx scripts/prerender.ts",
+    "preview": "node scripts/serve-static.mjs",
+    "serve:dist": "node scripts/serve-static.mjs",
+    "clean": "node -e \"const fs=require('fs'); for (const dir of ['dist','.ssr']) fs.rmSync(dir,{recursive:true,force:true})\"",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:seo": "playwright test --config playwright.seo.config.ts",
+    "perf:measure": "node scripts/measure-performance.mjs",
     "test:watch": "vitest",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
@@ -52,7 +55,7 @@
     "fiscal:check": "tsx scripts/fiscal-profile.ts --check && tsx scripts/fiscal-checksum.ts --check",
     "fiscal:checksum": "tsx scripts/fiscal-checksum.ts --write",
     "fiscal:recalc": "tsx scripts/fiscal-recalc.ts",
-    "ci": "npm run format:check && npm run typecheck && npm run lint && npm run fiscal:check && npm run test && npm run build && npm run test:e2e"
+    "ci": "npm run format:check && npm run typecheck && npm run lint && npm run fiscal:check && npm run test && npm run build && npm run test:e2e && npm run test:e2e:seo"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

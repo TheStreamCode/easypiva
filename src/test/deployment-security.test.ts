@@ -8,6 +8,8 @@ type VercelHeader = {
 };
 
 type VercelConfig = {
+  cleanUrls?: boolean;
+  trailingSlash?: boolean;
   headers?: Array<{
     source: string;
     headers: VercelHeader[];
@@ -16,13 +18,25 @@ type VercelConfig = {
     source: string;
     destination: string;
   }>;
+  routes?: unknown[];
 };
 
 const config = configJson as VercelConfig;
 
 describe('Vercel deployment policy', () => {
-  it('keeps the SPA fallback rewrite', () => {
-    expect(config.rewrites).toContainEqual({ source: '/(.*)', destination: '/index.html' });
+  it('serves prerendered route files with clean URLs and no trailing slash', () => {
+    expect(config.cleanUrls).toBe(true);
+    expect(config.trailingSlash).toBe(false);
+  });
+
+  it('does not rewrite unknown routes to the SPA shell', () => {
+    // Every canonical route is a real HTML file and unknown paths must reach
+    // the 404.html document with an actual 404 status.
+    const catchAllRewrites = (config.rewrites ?? []).filter(
+      ({ source, destination }) => source === '/(.*)' && destination === '/index.html',
+    );
+    expect(catchAllRewrites).toEqual([]);
+    expect(config.routes ?? []).toEqual([]);
   });
 
   it('applies the required security headers to every route', () => {

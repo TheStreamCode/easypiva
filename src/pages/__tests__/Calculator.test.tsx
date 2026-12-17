@@ -6,6 +6,13 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import Calculator from '@/pages/Calculator';
 import { APP_VERSION } from '@/lib/app-version';
 
+type UserEvent = ReturnType<typeof userEvent.setup>;
+
+async function selectProfessionalCategory(user: UserEvent) {
+  await user.click(screen.getByLabelText(/categoria ateco/i));
+  await user.click(await screen.findByRole('option', { name: /attività professionali/i }));
+}
+
 const pdfMocks = vi.hoisted(() => ({
   setFontSize: vi.fn(),
   text: vi.fn(),
@@ -42,8 +49,7 @@ describe('Calculator page', () => {
     const user = userEvent.setup();
     render(<Calculator />);
 
-    await user.click(screen.getByLabelText(/categoria ateco/i));
-    await user.click(screen.getByText(/attività professionali/i));
+    await selectProfessionalCategory(user);
 
     await user.clear(screen.getByLabelText(/ricavi\/compensi annui/i));
     await user.type(screen.getByLabelText(/ricavi\/compensi annui/i), '100001');
@@ -74,8 +80,7 @@ describe('Calculator page', () => {
     const user = userEvent.setup();
     render(<Calculator />);
 
-    await user.click(screen.getByLabelText(/categoria ateco/i));
-    await user.click(screen.getByText(/attività professionali/i));
+    await selectProfessionalCategory(user);
 
     await user.click(screen.getByRole('button', { name: /avanti/i }));
     await user.click(screen.getByRole('button', { name: /avanti/i }));
@@ -90,8 +95,7 @@ describe('Calculator page', () => {
     const user = userEvent.setup();
     render(<Calculator />);
 
-    await user.click(screen.getByLabelText(/categoria ateco/i));
-    await user.click(screen.getByText(/attività professionali/i));
+    await selectProfessionalCategory(user);
 
     await user.click(screen.getByRole('button', { name: /avanti/i }));
     await user.click(screen.getByRole('button', { name: /avanti/i }));

@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 import { ASSUMPTION_CHANGES } from '@/lib/fiscal/assumption-changes';
 import { PROFILES } from '@/lib/fiscal';
 import { FISCAL_PROFILE } from '@/lib/fiscal-data';
+import { RouteGuide } from '../components/RouteGuide';
 import {
   FISCAL_PROFILE_JSON_PATH,
   formatFiscalProfileValidity,
@@ -37,7 +38,7 @@ export default function Sources() {
 
       <motion.div
         variants={containerVariants}
-        initial="hidden"
+        initial={false}
         animate="visible"
         className="flex flex-col gap-12"
       >
@@ -287,6 +288,8 @@ export default function Sources() {
           </motion.div>
         </div>
       </motion.div>
+
+      <RouteGuide path="/informativa" />
     </div>
   );
 }
