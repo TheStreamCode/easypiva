@@ -24,15 +24,22 @@ const EXPECTED_PATHS = [
   '/informativa',
 ] as const;
 
+const HTML_ENTITIES: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&#x27;': "'",
+  '&apos;': "'",
+};
+
 function decodeHtml(value: string) {
-  return value
-    .replaceAll('&amp;', '&')
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&quot;', '"')
-    .replaceAll('&#39;', "'")
-    .replaceAll('&#x27;', "'")
-    .replaceAll('&apos;', "'");
+  // Single pass: decoded entity values are never scanned again, so this cannot
+  // double-unescape something like &amp;lt;.
+  return value.replace(/&(?:amp|lt|gt|quot|#39|#x27|apos);/g, (entity) => {
+    return HTML_ENTITIES[entity] ?? entity;
+  });
 }
 
 function stripTags(value: string) {
