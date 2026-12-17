@@ -10,6 +10,7 @@ export default tseslint.config(
   {
     ignores: [
       'dist',
+      '.ssr',
       'node_modules',
       '.review',
       '.tmp',

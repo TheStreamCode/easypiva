@@ -1,90 +1,83 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router';
+import { Suspense, useEffect, type ComponentType } from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router';
 import Layout from './components/Layout';
 import NotFound from './pages/NotFound';
 import Home from './pages/Home';
 import { DisclaimerModal } from './components/DisclaimerModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { applyRouteMetadata } from './seo/client-metadata';
+import { LAZY_ROUTE_PAGES, LAZY_ROUTE_PATHS, type LazyRoutePath } from './seo/route-loaders';
 
-const Calculator = lazy(() => import('./pages/Calculator'));
-const Comparison = lazy(() => import('./pages/Comparison'));
-const Contributions = lazy(() => import('./pages/Contributions'));
-const TargetNet = lazy(() => import('./pages/TargetNet'));
-const Planning = lazy(() => import('./pages/Planning'));
-const Sources = lazy(() => import('./pages/Sources'));
-const QuoteBuilder = lazy(() => import('./pages/QuoteBuilder'));
+/**
+ * Pages that the client preloaded before hydration. When present, the eager
+ * component is rendered instead of the lazy wrapper, so the first client
+ * render matches the prerendered HTML without suspending.
+ */
+export type PreloadedPages = Partial<Record<LazyRoutePath, ComponentType>>;
 
 function RouteFallback() {
   return <div className="p-6 text-sm text-zinc-500">Caricamento...</div>;
 }
 
-export default function App() {
+function RoutePage({ path, pages }: { path: LazyRoutePath; pages?: PreloadedPages }) {
+  const Page = pages?.[path] ?? LAZY_ROUTE_PAGES[path];
+  return <Page />;
+}
+
+/**
+ * Route tree shared by the browser app and the build-time renderer. The
+ * preloaded pages map is only provided by the client bootstrap and the SSR
+ * entry; normal client-side navigation uses the lazy chunks.
+ */
+export function AppRoutes({ pages }: { pages?: PreloadedPages }) {
+  return (
+    <Routes>
+      <Route path="/" element={<Layout />}>
+        <Route index element={<Home />} />
+        {LAZY_ROUTE_PATHS.map((path) => (
+          <Route
+            key={path}
+            path={path.slice(1)}
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <RoutePage path={path} pages={pages} />
+              </Suspense>
+            }
+          />
+        ))}
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
+}
+
+/** Keeps title, canonical, social tags and JSON-LD in sync on client navigation. */
+function RouteMetadata() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    applyRouteMetadata(pathname);
+  }, [pathname]);
+
+  return null;
+}
+
+function HydrationMarker() {
+  useEffect(() => {
+    document.documentElement.dataset.hydrated = 'true';
+  }, []);
+
+  return null;
+}
+
+export default function App({ initialPages }: { initialPages?: PreloadedPages } = {}) {
   return (
     <Router>
+      <RouteMetadata />
+      <HydrationMarker />
       <DisclaimerModal />
       <ErrorBoundary>
-        <Routes>
-          <Route path="/" element={<Layout />}>
-            <Route index element={<Home />} />
-            <Route
-              path="calcolatore"
-              element={
-                <Suspense fallback={<RouteFallback />}>
-                  <Calculator />
-                </Suspense>
-              }
-            />
-            <Route
-              path="confronto"
-              element={
-                <Suspense fallback={<RouteFallback />}>
-                  <Comparison />
-                </Suspense>
-              }
-            />
-            <Route
-              path="contributi"
-              element={
-                <Suspense fallback={<RouteFallback />}>
-                  <Contributions />
-                </Suspense>
-              }
-            />
-            <Route
-              path="quanto-fatturare"
-              element={
-                <Suspense fallback={<RouteFallback />}>
-                  <TargetNet />
-                </Suspense>
-              }
-            />
-            <Route
-              path="pianificazione"
-              element={
-                <Suspense fallback={<RouteFallback />}>
-                  <Planning />
-                </Suspense>
-              }
-            />
-            <Route
-              path="preventivo"
-              element={
-                <Suspense fallback={<RouteFallback />}>
-                  <QuoteBuilder />
-                </Suspense>
-              }
-            />
-            <Route
-              path="informativa"
-              element={
-                <Suspense fallback={<RouteFallback />}>
-                  <Sources />
-                </Suspense>
-              }
-            />
-            <Route path="*" element={<NotFound />} />
-          </Route>
-        </Routes>
+        <AppRoutes pages={initialPages} />
       </ErrorBoundary>
     </Router>
   );

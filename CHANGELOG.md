@@ -4,7 +4,13 @@ Tutte le modifiche rilevanti a EasyPIVA vengono tracciate in questo file.
 
 ## [Unreleased]
 
-Nessuna modifica in attesa di rilascio.
+- SEO e rendering: aggiunto un registry unico di metadati per le otto route pubbliche (`src/seo/routes.ts`) e un prerender statico di build (`scripts/prerender.ts` + entry SSR) che genera per ogni route un documento con title, description, self-canonical, Open Graph, Twitter Card, JSON-LD, H1 e contenuto principale già presenti prima dell'esecuzione del JavaScript; il client idrata il markup precaricando il chunk della route corrente, mentre la navigazione client aggiorna gli stessi tag dalla medesima sorgente.
+- routing: rimossa la rewrite catch-all di `vercel.json`; abilitati `cleanUrls` e `trailingSlash: false`, generati `404.html` con status 404 e `sitemap.xml` dal registry. Le route canoniche rispondono 200 con canonical pulito, query e slash producono redirect/url canonical, varianti di maiuscole e URL sconosciuti rispondono 404 `noindex` senza canonical né JSON-LD. Aggiunta una pagina 404 con link di recupero.
+- contenuti: aggiunte guide italiane specifiche per route sotto ogni strumento (spiegazione, esempio verificato sui calcoli, assunzioni, limiti, fonti primarie, data di revisione e maintainer Michael Gasperini / Mikesoft) e mantenuto il disclaimer esistente; aggiornati footer e contenuti dell'informativa.
+- dati strutturati e social: aggiunto JSON-LD veritiero (`WebApplication`, `WebPage`, `WebSite`, `Person`, `Organization`, offerta gratuita in EUR) senza rating, recensioni o FAQ inventate; completati Open Graph e Twitter Card con l'immagine 1280×640 già presente, copiata in `public/og/`.
+- `/preventivo`: il titolo del documento preventivo diventa un H2 in anteprima ed export, mantenendo un solo H1 di pagina e la copia di export `aria-hidden` fuori schermo.
+- performance: eliminato il layout shift del footer su desktop causato dal fallback Suspense sostituito dal chunk lazy; CLS desktop `/preventivo` da 0,16 a 0,0002, `/calcolatore` da 0,09 a 0,0001, mobile 0,00; LCP invariato nel confronto locale. Aggiunti misurazioni riproducibili (`npm run perf:measure`) e test Playwright di stabilità.
+- test e documentazione: nuovi test unitari su metadata, head, JSON-LD, sitemap, canonical, guide, struttura H1 e 404; nuova suite Playwright statica (`tests/seo/`, `npm run test:e2e:seo`) su build servita con regole Vercel; aggiornata la documentazione (`docs/seo-rendering.md`, architettura, AGENTS, README, provenienza asset).
 
 ## [1.2.0] - 2026-10-25
 

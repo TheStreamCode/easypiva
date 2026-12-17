@@ -1,10 +1,14 @@
 import { expect, test } from '@playwright/test';
 
 async function dismissWelcomeModal(page: import('@playwright/test').Page) {
+  // The disclaimer is mounted client-side after hydration, so wait for the
+  // app to be ready before dismissing it.
+  await page.waitForFunction(() => document.documentElement.dataset.hydrated === 'true');
   const acceptButton = page.getByRole('button', { name: /Ho compreso, inizia/i });
-
+  await acceptButton.waitFor({ state: 'visible', timeout: 3_000 }).catch(() => {});
   if (await acceptButton.isVisible().catch(() => false)) {
     await acceptButton.click();
+    await acceptButton.waitFor({ state: 'hidden' });
   }
 }
 

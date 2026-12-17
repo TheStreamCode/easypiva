@@ -14,13 +14,14 @@ import { QuoteExportPages } from '../components/quote/QuoteExportPages';
 import { buildPaginationDataSafe, type QuoteDraft } from '../components/quote/quotePreviewData';
 import { QUOTE_LIMITS, quoteFormSchema } from '../components/quote/quoteFormSchema';
 import { readStorageItem, writeStorageItem, removeStorageItem } from '@/lib/browser-storage';
+import { RouteGuide } from '../components/RouteGuide';
 
 const STORAGE_KEY = 'easypiva.quote-draft';
 const FORM_ID = 'quote-builder-form';
 
 const DEBOUNCE_MS = 400;
 
-function defaultFormValues(): QuoteFormValues {
+function defaultFormValues(issueDate = formatLocalDateInput()): QuoteFormValues {
   return {
     providerName: '',
     providerAddress: '',
@@ -37,7 +38,7 @@ function defaultFormValues(): QuoteFormValues {
     clientTaxCode: '',
     clientEmail: '',
     quoteNumber: '',
-    issueDate: formatLocalDateInput(),
+    issueDate,
     title: '',
     offerValidity: '',
     deliveryTiming: '',
@@ -271,12 +272,25 @@ export default function QuoteBuilder() {
 
   const form = useForm<QuoteFormValues>({
     resolver: zodResolver(quoteFormSchema),
-    defaultValues: loadDraft(),
+    // The first render must be identical on the server (prerender) and in the
+    // browser (hydration): the saved draft and today's date are loaded right
+    // after mount instead of being read during the initial render.
+    defaultValues: defaultFormValues(''),
     mode: 'onSubmit',
     reValidateMode: 'onChange',
   });
 
   const watchedValues = form.watch();
+  const hasLoadedDraftRef = useRef(false);
+
+  // Load the persisted draft (or fill today's date for a fresh visit) after
+  // mount. Declared before the persistence subscription so this reset is not
+  // written back to localStorage until the user actually edits the quote.
+  useEffect(() => {
+    if (hasLoadedDraftRef.current) return;
+    hasLoadedDraftRef.current = true;
+    form.reset(loadDraft());
+  }, [form]);
 
   // Persist draft on change (debounced)
   useEffect(() => {
@@ -336,7 +350,7 @@ export default function QuoteBuilder() {
   return (
     <motion.div
       className="flex flex-col gap-8"
-      initial={{ opacity: 0, y: 20 }}
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: 'easeOut' }}
     >
@@ -405,6 +419,8 @@ export default function QuoteBuilder() {
         {/* Hidden full-size pages for PDF export */}
         <QuoteExportPages quote={quoteDraft} />
       </ErrorBoundary>
+
+      <RouteGuide path="/preventivo" />
     </motion.div>
   );
 }

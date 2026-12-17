@@ -13,25 +13,34 @@ import {
   Sun,
   Home,
   Github,
+  type LucideIcon,
 } from 'lucide-react';
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'motion/react';
 import { getThemeRevealRadius } from '@/lib/theme';
+import { useIsClient } from '@/lib/use-is-client';
+import { ROUTES, type RoutePath } from '@/seo/routes';
 import { useThemeStore } from '@/store/useThemeStore';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 
-const navigation = [
-  { name: 'Dashboard', href: '/', icon: Home },
-  { name: 'Calcolatore Forfettario', href: '/calcolatore', icon: Calculator },
-  { name: 'Confronto Regimi', href: '/confronto', icon: Scale },
-  { name: 'Contributi INPS', href: '/contributi', icon: PiggyBank },
-  { name: 'Quanto Fatturare', href: '/quanto-fatturare', icon: Target },
-  { name: 'Pianificazione', href: '/pianificazione', icon: Calendar },
-  { name: 'Preventivo', href: '/preventivo', icon: FileText },
-  { name: 'Informativa', href: '/informativa', icon: Info },
-];
+const ROUTE_ICONS: Record<RoutePath, LucideIcon> = {
+  '/': Home,
+  '/calcolatore': Calculator,
+  '/confronto': Scale,
+  '/contributi': PiggyBank,
+  '/quanto-fatturare': Target,
+  '/pianificazione': Calendar,
+  '/preventivo': FileText,
+  '/informativa': Info,
+};
+
+const navigation = ROUTES.map((route) => ({
+  name: route.navLabel,
+  href: route.path,
+  icon: ROUTE_ICONS[route.path],
+}));
 
 function Logo({ className = 'text-xl' }: { className?: string }) {
   return (
@@ -47,14 +56,13 @@ function Logo({ className = 'text-xl' }: { className?: string }) {
 
 export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const isClient = useIsClient();
   const location = useLocation();
   const { mode, toggleThemeMode } = useThemeStore();
-  const isDark = mode === 'dark';
-
-  useEffect(() => {
-    const currentPage = navigation.find((item) => item.href === location.pathname)?.name;
-    document.title = currentPage ? `${currentPage} | EasyPIVA` : 'Pagina non trovata | EasyPIVA';
-  }, [location.pathname]);
+  // The persisted or system theme can differ from the server-rendered light
+  // label. Render the deterministic light state during hydration and switch to
+  // the stored preference right after hydration (the root class is synced).
+  const isDark = isClient && mode === 'dark';
 
   const toggleTheme = (event: MouseEvent<HTMLButtonElement>) => {
     const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -200,7 +208,7 @@ export default function Layout() {
           tabIndex={-1}
           className={`flex-1 p-6 md:p-10 mx-auto w-full ${location.pathname === '/preventivo' ? 'max-w-[1440px]' : 'max-w-5xl'}`}
         >
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={location.pathname}
               initial={{ opacity: 0, y: 10 }}
@@ -218,9 +226,9 @@ export default function Layout() {
             <div>
               <Logo className="text-base mb-2" />
               <p className="max-w-2xl text-balance text-zinc-500 dark:text-zinc-400">
-                Progetto open-source mantenuto internamente da Mikesoft. I calcoli sono basati sulle
-                norme vigenti (Agenzia delle Entrate 2026) ma NON sostituiscono la consulenza di un
-                commercialista. Consulta sempre un professionista abilitato.
+                Progetto open-source mantenuto da Michael Gasperini (Mikesoft). I calcoli sono
+                basati sulle norme vigenti (Agenzia delle Entrate 2026) ma NON sostituiscono la
+                consulenza di un commercialista. Consulta sempre un professionista abilitato.
               </p>
             </div>
             <div className="pt-4 border-t border-zinc-200/50 dark:border-zinc-800/50 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

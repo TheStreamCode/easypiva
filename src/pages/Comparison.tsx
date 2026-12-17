@@ -25,6 +25,7 @@ import { Switch } from '@/components/ui/switch';
 import { motion } from 'motion/react';
 import { compareRegimes } from '@/lib/calculations';
 import { formatCurrency } from '@/lib/format';
+import { RouteGuide } from '../components/RouteGuide';
 
 export default function Comparison() {
   const [ricavi, setRicavi] = useState(50000);
@@ -84,7 +85,7 @@ export default function Comparison() {
 
       <motion.div
         variants={containerVariants}
-        initial="hidden"
+        initial={false}
         animate="visible"
         className="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-16"
       >
@@ -390,6 +391,8 @@ export default function Comparison() {
           </div>
         </motion.div>
       </motion.div>
+
+      <RouteGuide path="/confronto" />
     </div>
   );
 }

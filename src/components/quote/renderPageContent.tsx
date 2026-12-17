@@ -57,9 +57,9 @@ export function renderPageContent(
                 <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-zinc-600">
                   Preventivo
                 </p>
-                <h1 className="mt-2 font-serif text-[28px] leading-none text-zinc-950">
+                <h2 className="mt-2 font-serif text-[28px] leading-none text-zinc-950">
                   {quote.title}
-                </h1>
+                </h2>
               </div>
             </div>
             <div className="space-y-1 text-[11px] leading-relaxed text-zinc-600">

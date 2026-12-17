@@ -9,9 +9,11 @@ L'architettura separa in modo netto UI, logica fiscale pura, stato client-side e
 ## Runtime applicativo
 
 - Il routing dichiarativo è gestito con `react-router` in `src/App.tsx`.
-- Le pagine principali sono lazy-loaded per ridurre il carico iniziale.
-- La build di produzione viene generata in `dist/` tramite `npm run build`.
-- `vercel.json` applica la rewrite verso `index.html` per supportare il routing client-side su hosting statico e una policy di header HTTP verificata dai test (`Content-Security-Policy`, anti-framing, anti-MIME-sniffing, referrer e permissions policy).
+- Le pagine principali sono lazy-loaded per ridurre il carico iniziale; la route corrente viene precaricata prima dell'idratazione.
+- La build di produzione viene generata in `dist/` tramite `npm run build`: bundle client Vite, bundle SSR di `src/seo/entry-server.tsx` e prerender statico di tutte le route con `scripts/prerender.ts`.
+- `vercel.json` abilita `cleanUrls` e `trailingSlash: false`, serve i file prerenderizzati per le route canoniche, `404.html` con status 404 per le altre e applica una policy di header HTTP verificata dai test (`Content-Security-Policy`, anti-framing, anti-MIME-sniffing, referrer e permissions policy). Non esiste più una rewrite catch-all verso `index.html`.
+- `src/seo/routes.ts` è la fonte unica di metadati, canonical, voci di navigazione e sitemap; `src/seo/head.ts`, `src/seo/structured-data.ts` e `src/seo/client-metadata.ts` costruiscono tag head, JSON-LD e aggiornamenti client-side dalla stessa sorgente.
+- `src/content/route-guides.ts` e `src/components/RouteGuide.tsx` aggiungono contenuti esplicativi per route, fonti, data di revisione e maintainer, inclusi nell'HTML prerenderizzato.
 - `MotionConfig` e il fallback CSS rispettano `prefers-reduced-motion`; la transizione animata del tema viene saltata quando l'utente richiede movimento ridotto.
 - La CI GitHub usa Node.js 24 LTS, definito in `.nvmrc`, ed esegue `npm run ci` da `package.json`.
 
@@ -27,15 +29,26 @@ L'architettura separa in modo netto UI, logica fiscale pura, stato client-side e
 | `/pianificazione`   | `src/pages/Planning.tsx`      | Pianificazione ricavi mensili                                         |
 | `/preventivo`       | `src/pages/QuoteBuilder.tsx`  | Editor preventivo, anteprima A4, autosalvataggio locale ed export PDF |
 | `/informativa`      | `src/pages/Sources.tsx`       | Disclaimer, privacy e fonti normative                                 |
-| `*`                 | `src/pages/NotFound.tsx`      | Fallback 404                                                          |
+| `*`                 | `src/pages/NotFound.tsx`      | Documento `404.html` con status 404, `noindex` e link di recupero     |
+
+Ogni route indicizzabile produce un file statico omonimo (`index.html`, `calcolatore.html`, …) con metadati e contenuto già presenti; `sitemap.xml` e `404.html` sono generati nella stessa fase. I dettagli operativi sono in [seo-rendering.md](seo-rendering.md).
 
 ## Struttura del codice
 
 ```text
 src/
-  App.tsx                  # Router e lazy loading delle pagine
+  App.tsx                  # Router, route condivise con l'SSR e lazy loading
   pages/                   # Route pubbliche
   components/              # Layout e componenti applicativi condivisi
+  content/
+    route-guides.ts        # Contenuti esplicativi, fonti e assunzioni per route
+  seo/
+    routes.ts              # Registry di metadati, canonical e sitemap
+    head.ts                # Tag head e JSON-LD
+    structured-data.ts     # Grafo JSON-LD
+    client-metadata.ts     # Aggiornamento head su navigazione client
+    route-loaders.ts       # Chunk lazy delle pagine
+    entry-server.tsx       # Entry SSR per il prerender
   lib/
     calculations/          # Logica fiscale pura e testata
     quote/                 # Modello preventivo, paginazione ed export PDF
@@ -46,7 +59,12 @@ src/
   store/                   # Zustand store per disclaimer e tema
   test/                    # Setup Vitest
 components/ui/             # Primitivi UI condivisi
-tests/e2e/                 # Test end-to-end Playwright
+scripts/
+  prerender.ts             # Genera HTML per route, 404.html e sitemap.xml
+  serve-static.mjs         # Server locale che emula regole Vercel e header
+  measure-performance.mjs  # Misurazioni lab CLS/LCP
+tests/e2e/                 # Test end-to-end Playwright (dev server)
+tests/seo/                 # Test su build statica, HTTP, idratazione e CLS
 ```
 
 ## Flusso dati
@@ -90,9 +108,10 @@ La chiave legacy `easypiva-storage` viene letta solo per migrare vecchi dati del
 
 ## Qualità e test
 
-- I test unitari e di integrazione UI sono eseguiti con Vitest.
+- I test unitari e di integrazione UI sono eseguiti con Vitest; includono registry di metadati, tag head, JSON-LD, sitemap, metadata client e contenuti delle guide.
 - I test end-to-end sono raccolti in `tests/e2e/` con Playwright e girano su `http://127.0.0.1:4173` tramite `npm run dev:e2e`.
-- Il comando di riferimento per la verifica locale completa è `npm run ci`, che include format check, TypeScript, ESLint, Vitest, build e Playwright.
+- I test SEO in `tests/seo/` girano sulla build statica servita da `scripts/serve-static.mjs` su `http://127.0.0.1:4174` (`npm run test:e2e:seo`, dopo `npm run build`): verificano HTML prerenderizzato, canonical, redirect, 404, idratazione, struttura dei titoli e stabilità CLS/LCP.
+- Il comando di riferimento per la verifica locale completa è `npm run ci`, che include format check, TypeScript, ESLint, `fiscal:check`, Vitest, build, Playwright E2E e test SEO statici.
 - GitHub Actions installa Chromium prima della CI, così gli E2E sono parte della verifica automatica su push e pull request.
 
 ## Automazioni GitHub

@@ -1,6 +1,7 @@
 import { Calculator, Scale, PiggyBank, Target, Calendar, FileText, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
+import { RouteGuide } from '../components/RouteGuide';
 
 const tools = [
   {
@@ -61,7 +62,7 @@ export default function Home() {
     <div className="flex flex-col gap-16 pb-16">
       <section className="flex flex-col gap-6 pt-8 md:pt-12">
         <motion.h1
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: 'easeOut' }}
           className="text-4xl md:text-6xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 max-w-3xl text-balance"
@@ -82,7 +83,7 @@ export default function Home() {
 
         <motion.div
           variants={container}
-          initial="hidden"
+          initial={false}
           animate="show"
           className="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3"
         >
@@ -111,7 +112,7 @@ export default function Home() {
       </section>
 
       <motion.section
-        initial={{ opacity: 0 }}
+        initial={false}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.5, duration: 0.5 }}
         className="mt-8 pt-8 border-t border-zinc-200 dark:border-zinc-800"
@@ -145,6 +146,8 @@ export default function Home() {
           </div>
         </div>
       </motion.section>
+
+      <RouteGuide path="/" />
     </div>
   );
 }

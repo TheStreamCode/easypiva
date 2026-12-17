@@ -26,9 +26,18 @@ EasyPIVA è una single-page application client-side che fornisce **simulazioni f
 
 ```text
 src/
-  App.tsx                  # Router e lazy loading delle pagine
+  App.tsx                  # Router, route condivise con l'SSR e lazy loading delle pagine
   pages/                   # Route pubbliche
-  components/              # Layout, disclaimer, componenti del preventivo
+  components/              # Layout, disclaimer, componenti del preventivo, RouteGuide
+  content/
+    route-guides.ts        # Contenuti esplicativi, assunzioni e fonti per route
+  seo/
+    routes.ts              # Registry unico di path, titoli, description, canonical, sitemap
+    head.ts                # Tag head (title, description, canonical, OG, Twitter, JSON-LD)
+    structured-data.ts     # Grafo JSON-LD veritiero (senza rating/FAQ inventati)
+    client-metadata.ts     # Aggiornamento head su navigazione client
+    route-loaders.ts       # Loader lazy delle pagine (condivisi da App e main)
+    entry-server.tsx       # Entry SSR usata solo dal prerender
   lib/
     calculations/          # Logica fiscale pura (forfettario, inps, comparison, targetNet, planning)
     quote/                 # Modello preventivo, paginazione, export PDF
@@ -41,8 +50,13 @@ src/
   store/                   # Store Zustand (disclaimer, tema)
   test/                    # Setup Vitest e mock di storage
 components/ui/             # Primitivi UI condivisi (alias @/components/)
-tests/e2e/                 # Playwright
-docs/                      # architecture.md, privacy-and-storage.md, ADRs/, repository-governance.md
+scripts/
+  prerender.ts             # Scrive HTML per route, 404.html e sitemap.xml nella build
+  serve-static.mjs         # Server locale con regole Vercel (cleanUrls, 404, header)
+  measure-performance.mjs  # Misurazione lab CLS/LCP
+tests/e2e/                 # Playwright su dev server
+tests/seo/                 # Playwright sulla build statica (HTTP, idratazione, CLS)
+docs/                      # architecture.md, seo-rendering.md, privacy-and-storage.md, ADRs/, repository-governance.md
 .github/                   # CI, dependency review, Dependabot, CODEOWNERS, template
 ```
 
@@ -52,25 +66,29 @@ docs/                      # architecture.md, privacy-and-storage.md, ADRs/, rep
 npm ci                # Install riproducibile (usa sempre questo, non npm install ad hoc)
 npm run dev           # Dev server su http://127.0.0.1:3000
 npm run dev:e2e       # Dev server dedicato agli E2E su http://127.0.0.1:4173
-npm run build         # Build di produzione in dist/
-npm run preview       # Anteprima della build
-npm run clean         # Rimuove dist/
+npm run build         # Build client + SSR e prerender di route, 404.html e sitemap.xml in dist/
+npm run preview       # Anteprima della build con le regole Vercel (porta 4173)
+npm run serve:dist    # Server statico locale (regole Vercel, header, 404) sulla porta 4173
+npm run clean         # Rimuove dist/ e .ssr/
 npm run typecheck     # tsc --noEmit
 npm run lint          # eslint .
 npm run format        # prettier . --write
 npm run format:check  # prettier . --check
 npm run test          # vitest run
 npm run test:watch    # vitest in watch
-npm run test:e2e      # playwright test (richiede chromium installato)
+npm run test:e2e      # playwright test su dev server (richiede chromium installato)
+npm run test:e2e:seo  # playwright test sulla build statica (richiede npm run build)
+npm run perf:measure  # misurazioni lab CLS/LCP contro serve:dist (porta 4173)
 npm run fiscal:write  # rigenera public/fiscal-profile.json e docs/fiscal/assumption-changelog.md
 npm run fiscal:check  # verifica checksum e artefatti fiscali (eseguito anche in CI)
 npm run fiscal:checksum # ricalcola e scrive il checksum del profilo
 npm run fiscal:recalc -- --list # ricalcolo con un profilo archiviato
-npm run ci            # format:check + typecheck + lint + fiscal:check + test + build + test:e2e
+npm run ci            # format:check + typecheck + lint + fiscal:check + test + build + test:e2e + test:e2e:seo
 ```
 
 Se Playwright segnala browser mancanti: `npx playwright install chromium`.
 Non esiste uno script di deploy nel repository: il deployment è gestito da Vercel a partire da `main`.
+`npm run build` genera anche `.ssr/` (bundle server usato solo dal prerender) e `dist/sitemap.xml`, `dist/404.html`: non modificarli a mano. La build statica richiede `cleanUrls` e `trailingSlash: false` in `vercel.json`; non reintrodurre la rewrite catch-all verso `index.html`. Dettagli in `docs/seo-rendering.md`.
 
 ## Regole fiscali (area critica)
 
@@ -98,12 +116,15 @@ Non esiste uno script di deploy nel repository: il deployment è gestito da Verc
 - Aggiungi o aggiorna test Vitest per **ogni** cambiamento di comportamento fiscale.
 - Aggiungi test UI quando cambiano validazione dei form o copy visibile all'utente.
 - Mantieni Playwright sulla porta dedicata 4173 (`npm run dev:e2e`); non riusare la 3000.
+- I test SEO in `tests/seo/` girano sulla build statica servita da `scripts/serve-static.mjs` sulla porta 4174: verificano HTML prerenderizzato, canonical, redirect, 404, idratazione, struttura dei titoli e stabilità CLS/LCP.
 - `npm run ci` deve essere verde prima di considerare il lavoro concluso.
+- Quando cambi titoli, description, canonical, voci di navigazione o aggiungi una route, aggiorna `src/seo/routes.ts` (fonte unica) e `src/content/route-guides.ts`; non duplicare i metadati nei componenti.
 
 ## File generati e da non modificare a mano
 
 - `package-lock.json`: aggiornalo solo tramite npm.
-- `dist/`, `test-results/`, `playwright-report/`, `tsconfig.tsbuildinfo`, `node_modules/`: generati, ignorati da Git.
+- `dist/`, `.ssr/`, `test-results/`, `playwright-report/`, `tsconfig.tsbuildinfo`, `node_modules/`: generati, ignorati da Git.
+- `public/og/easypiva-social-preview.png` è una copia byte-identical di `docs/assets/easypiva-social-preview.png` usata da Open Graph/Twitter: non sostituirla separatamente, aggiorna entrambe e la provenienza.
 - `docs/assets/easypiva-dashboard.png`: asset di prodotto. Non sostituirlo, ridimensionarlo o ricomprimerlo (provenienza in `docs/asset-provenance.md`).
 - `components/ui/`: primitivi generati da shadcn. Preferisci l'estensione a monte invece della modifica invasiva.
 - Il commento su `DISABLE_HMR` in `vite.config.ts` è intenzionale: non rimuoverlo.

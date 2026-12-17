@@ -148,6 +148,25 @@ describe('QuoteBuilder draft persistence', () => {
   });
 });
 
+describe('QuoteBuilder heading structure', () => {
+  test('keeps one H1 and demotes quote preview and export headings to H2', () => {
+    render(<QuoteBuilder />);
+
+    const pageHeadings = screen.getAllByRole('heading', { level: 1 });
+    expect(pageHeadings).toHaveLength(1);
+    expect(pageHeadings[0]).toHaveTextContent('Crea Preventivo');
+
+    const previewRoot = screen.getByTestId('quote-preview-root');
+    expect(previewRoot.querySelectorAll('h1')).toHaveLength(0);
+    expect(previewRoot.querySelectorAll('h2').length).toBeGreaterThan(0);
+
+    const exportRoot = document.getElementById('quote-export-root')!;
+    expect(exportRoot).toHaveAttribute('aria-hidden', 'true');
+    expect(exportRoot.querySelectorAll('h1')).toHaveLength(0);
+    expect(exportRoot.querySelectorAll('h2').length).toBeGreaterThan(0);
+  });
+});
+
 describe('QuoteBuilder responsive layout', () => {
   test('renders mobile actions bar that is always visible', () => {
     render(<QuoteBuilder />);
@@ -264,6 +283,7 @@ describe('QuoteBuilder safe defaults', () => {
     const exportRoot = document.getElementById('quote-export-root');
     expect(exportRoot).toBeInTheDocument();
     expect(exportRoot).toHaveStyle({ position: 'absolute', left: '-10000px', opacity: '1' });
+    expect(exportRoot).toHaveAttribute('aria-hidden', 'true');
   });
 
   test('does not export pdf from the form button when required fields are missing', async () => {

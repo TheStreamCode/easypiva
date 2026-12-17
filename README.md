@@ -104,15 +104,18 @@ npm run ci
 npm audit
 ```
 
-`npm run ci` runs formatting, typecheck, lint, Vitest tests, the production build, and Playwright tests. If Chromium is not installed yet, run `npx playwright install chromium` once. The available scripts are documented in `package.json`; the main ones are `dev`, `dev:e2e`, `typecheck`, `lint`, `test`, `test:e2e`, `build`, and `ci`.
+`npm run ci` runs formatting, typecheck, lint, Vitest tests, the production build, and both Playwright suites. If Chromium is not installed yet, run `npx playwright install chromium` once. The available scripts are documented in `package.json`; the main ones are `dev`, `dev:e2e`, `typecheck`, `lint`, `test`, `test:e2e`, `test:e2e:seo`, `build`, and `ci`.
 
-Stack: React 19, React Router 8, TypeScript 6, and Vite 6; Tailwind CSS v4 and shadcn/ui components; Zustand, React Hook Form, and Zod; Recharts, motion, and jsPDF; Vitest with jsdom and Playwright with Chromium.
+`npm run build` also prerenders the eight public routes, `404.html` and `sitemap.xml` from the shared route registry. `npm run serve:dist` serves the built `dist/` with the same clean-URL, trailing-slash and 404 rules used on Vercel; `npm run test:e2e:seo` checks the static output, and `npm run perf:measure` reproduces the lab CLS/LCP measurements. See [SEO rendering and layout stability](docs/seo-rendering.md).
 
-The static build produced in `dist/` is published to [Vercel](https://easypiva.vercel.app) from the `main` branch. `vercel.json` handles client-side routing and the HTTP security headers; the project uses no application backend and no runtime environment variables.
+Stack: React 19, React Router 8, TypeScript 6, and Vite 8; Tailwind CSS v4 and shadcn/ui components; Zustand, React Hook Form, and Zod; Recharts, motion, and jsPDF; Vitest with jsdom and Playwright with Chromium.
+
+The static build produced in `dist/` is published to [Vercel](https://easypiva.vercel.app) from the `main` branch. `vercel.json` serves the prerendered route files with clean URLs and no trailing slash, falls back to `404.html` with a real 404 status, and applies the HTTP security headers; the project uses no application backend and no runtime environment variables.
 
 Repository documentation:
 
 - [Architecture](docs/architecture.md)
+- [SEO rendering and layout stability](docs/seo-rendering.md)
 - [Privacy and local storage](docs/privacy-and-storage.md)
 - [Fiscal assumptions](docs/ADRs/0001-fiscal-assumptions.md)
 - [Assumption versioning](docs/fiscal/versioning.md)

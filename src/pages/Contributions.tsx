@@ -14,6 +14,7 @@ import { calculateInps } from '@/lib/calculations';
 import { formatCurrency } from '@/lib/format';
 import type { ContributionHistory, InpsType } from '@/lib/fiscal-data';
 import { ContributionHistorySelect } from '../components/ContributionHistorySelect';
+import { RouteGuide } from '../components/RouteGuide';
 
 export default function Contributions() {
   const [redditoLordo, setRedditoLordo] = useState(30000);
@@ -45,7 +46,7 @@ export default function Contributions() {
 
       <motion.div
         variants={containerVariants}
-        initial="hidden"
+        initial={false}
         animate="visible"
         className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16"
       >
@@ -197,6 +198,8 @@ export default function Contributions() {
           </div>
         </motion.div>
       </motion.div>
+
+      <RouteGuide path="/contributi" />
     </div>
   );
 }

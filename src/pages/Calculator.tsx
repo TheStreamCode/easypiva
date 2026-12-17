@@ -33,6 +33,7 @@ import { formatLocalDateInput } from '@/lib/local-date';
 import { warningCopy } from '@/lib/public-copy';
 import { ContributionHistorySelect } from '../components/ContributionHistorySelect';
 import { NumberInput } from '../components/NumberInput';
+import { RouteGuide } from '../components/RouteGuide';
 const formSchema = z.object({
   atecoId: z.string().min(1, 'Seleziona una categoria ATECO'),
   ricavi: z.number().min(0, 'I ricavi non possono essere negativi'),
@@ -205,7 +206,7 @@ export default function Calculator() {
             <motion.div
               key="step1"
               variants={stepVariants}
-              initial="hidden"
+              initial={false}
               animate="visible"
               exit="exit"
               className="flex flex-col gap-8"
@@ -674,6 +675,7 @@ export default function Calculator() {
           </Button>{' '}
         </div>
       )}{' '}
+      <RouteGuide path="/calcolatore" />
     </div>
   );
 }

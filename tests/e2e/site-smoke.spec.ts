@@ -1,10 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 
 async function dismissWelcomeModal(page: Page) {
+  // The disclaimer is mounted client-side after hydration (it is not part of
+  // the prerendered HTML), so wait for the app to be ready before checking it.
+  await page.waitForFunction(() => document.documentElement.dataset.hydrated === 'true');
   const acceptButton = page.getByRole('button', { name: /Ho compreso, inizia/i });
-
+  await acceptButton.waitFor({ state: 'visible', timeout: 3_000 }).catch(() => {});
   if (await acceptButton.isVisible().catch(() => false)) {
     await acceptButton.click();
+    await acceptButton.waitFor({ state: 'hidden' });
   }
 }
 
@@ -34,7 +38,7 @@ test('renders the main public pages', async ({ page }) => {
   for (const [route, heading] of routes) {
     await page.goto(route);
     await dismissWelcomeModal(page);
-    await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
   }
 });
 
