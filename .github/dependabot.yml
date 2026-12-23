@@ -6,63 +6,63 @@
 # layout footer. Remove this rule once the icon is replaced.
 version: 2
 updates:
-- package-ecosystem: npm
-  directory: /
-  schedule:
-    interval: weekly
-    day: monday
-    time: 06:00
-    timezone: Europe/Rome
-  open-pull-requests-limit: 5
-  commit-message:
-    prefix: chore
-    include: scope
-  labels:
-  - dependencies
-  groups:
-    npm-minor-patch:
-      applies-to: version-updates
-      patterns:
-      - '*'
-      update-types:
-      - minor
-      - patch
-    npm-security-fixes:
-      applies-to: security-updates
-      patterns:
-      - '*'
-      update-types:
-      - minor
-      - patch
-  ignore:
-  - dependency-name: lucide-react
-    update-types:
-    - version-update:semver-major
-- package-ecosystem: github-actions
-  directory: /
-  schedule:
-    interval: weekly
-    day: monday
-    time: 06:00
-    timezone: Europe/Rome
-  open-pull-requests-limit: 5
-  commit-message:
-    prefix: ci
-    include: scope
-  labels:
-  - dependencies
-  groups:
-    actions-minor-patch:
-      applies-to: version-updates
-      patterns:
-      - '*'
-      update-types:
-      - minor
-      - patch
-    actions-security-fixes:
-      applies-to: security-updates
-      patterns:
-      - '*'
-      update-types:
-      - minor
-      - patch
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: 06:00
+      timezone: Europe/Rome
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    labels:
+      - dependencies
+    groups:
+      npm-minor-patch:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+      npm-security-fixes:
+        applies-to: security-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+    ignore:
+      - dependency-name: lucide-react
+        update-types:
+          - version-update:semver-major
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: 06:00
+      timezone: Europe/Rome
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+      include: scope
+    labels:
+      - dependencies
+    groups:
+      actions-minor-patch:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+      actions-security-fixes:
+        applies-to: security-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
