@@ -1,46 +1,68 @@
+# Dependency update policy (managed consistently across TheStreamCode repositories).
+# Security updates open immediately when an advisory is published; version updates run weekly.
+# Groups: minor/patch version updates and minor/patch security fixes are grouped; major updates stay separate.
+# Notes preserved from the previous repository configuration:
+# lucide-react 1.x removed the brand icons; `Github` is used by the
+# layout footer. Remove this rule once the icon is replaced.
 version: 2
-
 updates:
-  - package-ecosystem: npm
-    directory: /
-    schedule:
-      interval: weekly
-      day: monday
-      time: '06:00'
-      timezone: Europe/Rome
-    groups:
-      minor-and-patch:
-        applies-to: version-updates
-        update-types:
-          - minor
-          - patch
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: 'chore'
-      include: 'scope'
-    labels:
-      - dependencies
-    ignore:
-      # lucide-react 1.x removed the brand icons; `Github` is used by the
-      # layout footer. Remove this rule once the icon is replaced.
-      - dependency-name: 'lucide-react'
-        update-types:
-          - version-update:semver-major
-
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
-      day: monday
-    groups:
-      actions-minor-patch:
-        applies-to: version-updates
-        update-types:
-          - minor
-          - patch
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: 'ci'
-      include: 'scope'
-    labels:
-      - dependencies
+- package-ecosystem: npm
+  directory: /
+  schedule:
+    interval: weekly
+    day: monday
+    time: 06:00
+    timezone: Europe/Rome
+  open-pull-requests-limit: 5
+  commit-message:
+    prefix: chore
+    include: scope
+  labels:
+  - dependencies
+  groups:
+    npm-minor-patch:
+      applies-to: version-updates
+      patterns:
+      - '*'
+      update-types:
+      - minor
+      - patch
+    npm-security-fixes:
+      applies-to: security-updates
+      patterns:
+      - '*'
+      update-types:
+      - minor
+      - patch
+  ignore:
+  - dependency-name: lucide-react
+    update-types:
+    - version-update:semver-major
+- package-ecosystem: github-actions
+  directory: /
+  schedule:
+    interval: weekly
+    day: monday
+    time: 06:00
+    timezone: Europe/Rome
+  open-pull-requests-limit: 5
+  commit-message:
+    prefix: ci
+    include: scope
+  labels:
+  - dependencies
+  groups:
+    actions-minor-patch:
+      applies-to: version-updates
+      patterns:
+      - '*'
+      update-types:
+      - minor
+      - patch
+    actions-security-fixes:
+      applies-to: security-updates
+      patterns:
+      - '*'
+      update-types:
+      - minor
+      - patch
