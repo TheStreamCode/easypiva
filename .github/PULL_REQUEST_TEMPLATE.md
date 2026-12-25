@@ -1,35 +1,35 @@
-## Scopo
+## Scope
 
-Descrivi in poche righe cosa cambia e perché.
+Describe in a few lines what changes and why.
 
-## Tipo di modifica
+## Type of change
 
 - [ ] Bug fix
-- [ ] Miglioramento documentazione/repository
-- [ ] Aggiornamento dipendenze
-- [ ] Modifica UI
-- [ ] Modifica logica fiscale
-- [ ] Modifica privacy/storage
+- [ ] Documentation/repository improvement
+- [ ] Dependency update
+- [ ] UI change
+- [ ] Fiscal logic change
+- [ ] Privacy/storage change
 
-## Checklist maintainer
+## Maintainer checklist
 
-- [ ] Ho mantenuto la modifica piccola e focalizzata.
-- [ ] Ho aggiornato test unitari, UI o E2E dove necessario.
-- [ ] Ho eseguito `npm run ci`.
-- [ ] Ho aggiornato `README.md`, `CHANGELOG.md` o `docs/` se il comportamento pubblico cambia.
-- [ ] Se cambia logica fiscale, ho aggiornato anche ADR e copy pubblica.
-- [ ] Se cambia storage/privacy, ho aggiornato documentazione privacy, architettura e pagina informativa.
+- [ ] I kept the change small and focused.
+- [ ] I updated unit, UI, or E2E tests where needed.
+- [ ] I ran `npm run ci`.
+- [ ] I updated `README.md`, `CHANGELOG.md`, or `docs/` when public behavior changes.
+- [ ] If fiscal logic changes, I also updated the ADR and public copy.
+- [ ] If storage or privacy changes, I updated the privacy documentation, architecture, and information page.
 
-## Verifica
+## Verification
 
-Comandi eseguiti:
+Commands run:
 
 ```bash
 npm run ci
 ```
 
-Risultato:
+Result:
 
 ```text
-Inserire output sintetico, ad esempio: 120 Vitest passati, 5 Playwright passati, build ok.
+Paste concise output, for example: 120 Vitest passed, 5 Playwright passed, build ok.
 ```

@@ -1,129 +1,129 @@
-# Architettura EasyPIVA
+# EasyPIVA Architecture
 
-## Panoramica
+## Overview
 
-EasyPIVA è una single-page application React basata su Vite e TypeScript. L'app è progettata per eseguire simulazioni fiscali e generazione di preventivi direttamente nel browser, senza backend applicativo, account utente o persistenza lato server.
+EasyPIVA is a single-page React application built with Vite and TypeScript. The app is designed to run tax simulations and generate quotes directly in the browser, without an application backend, user accounts, or server-side persistence.
 
-L'architettura separa in modo netto UI, logica fiscale pura, stato client-side e generazione del preventivo. Le assunzioni fiscali restano centralizzate nel codice e documentate tramite ADR dedicato.
+The architecture cleanly separates the UI, pure fiscal logic, client-side state, and quote generation. Fiscal assumptions remain centralized in code and documented through a dedicated ADR.
 
-## Runtime applicativo
+## Application runtime
 
-- Il routing dichiarativo è gestito con `react-router` in `src/App.tsx`.
-- Le pagine principali sono lazy-loaded per ridurre il carico iniziale; la route corrente viene precaricata prima dell'idratazione.
-- La build di produzione viene generata in `dist/` tramite `npm run build`: bundle client Vite, bundle SSR di `src/seo/entry-server.tsx` e prerender statico di tutte le route con `scripts/prerender.ts`.
-- `vercel.json` abilita `cleanUrls` e `trailingSlash: false`, serve i file prerenderizzati per le route canoniche, `404.html` con status 404 per le altre e applica una policy di header HTTP verificata dai test (`Content-Security-Policy`, anti-framing, anti-MIME-sniffing, referrer e permissions policy). Non esiste più una rewrite catch-all verso `index.html`.
-- `src/seo/routes.ts` è la fonte unica di metadati, canonical, voci di navigazione e sitemap; `src/seo/head.ts`, `src/seo/structured-data.ts` e `src/seo/client-metadata.ts` costruiscono tag head, JSON-LD e aggiornamenti client-side dalla stessa sorgente.
-- `src/content/route-guides.ts` e `src/components/RouteGuide.tsx` aggiungono contenuti esplicativi per route, fonti, data di revisione e maintainer, inclusi nell'HTML prerenderizzato.
-- `MotionConfig` e il fallback CSS rispettano `prefers-reduced-motion`; la transizione animata del tema viene saltata quando l'utente richiede movimento ridotto.
-- La CI GitHub usa Node.js 24 LTS, definito in `.nvmrc`, ed esegue `npm run ci` da `package.json`.
+- Declarative routing is handled with `react-router` in `src/App.tsx`.
+- Main pages are lazy-loaded to reduce initial load; the current route chunk is preloaded before hydration.
+- The production build is generated in `dist/` through `npm run build`: Vite client bundle, SSR bundle of `src/seo/entry-server.tsx`, and static prerendering of all routes with `scripts/prerender.ts`.
+- `vercel.json` enables `cleanUrls` and `trailingSlash: false`, serves prerendered files for canonical routes, `404.html` with status 404 for others, and applies an HTTP header policy verified by tests (Content-Security-Policy, anti-framing, anti-MIME-sniffing, referrer, and permissions policy). There is no longer a catch-all rewrite to `index.html`.
+- `src/seo/routes.ts` is the single source of metadata, canonical URLs, navigation entries, and sitemap; `src/seo/head.ts`, `src/seo/structured-data.ts`, and `src/seo/client-metadata.ts` build head tags, JSON-LD, and client-side updates from the same source.
+- `src/content/route-guides.ts` and `src/components/RouteGuide.tsx` add explanatory content per route, sources, review date, and maintainer, included in the prerendered HTML.
+- `MotionConfig` and the CSS fallback respect `prefers-reduced-motion`; the animated theme transition is skipped when the user requests reduced motion.
+- GitHub CI uses Node.js 24 LTS, defined in `.nvmrc`, and runs `npm run ci` from `package.json`.
 
-## Mappa delle route
+## Route map
 
-| Route               | Pagina                        | Responsabilità                                                        |
-| ------------------- | ----------------------------- | --------------------------------------------------------------------- |
-| `/`                 | `src/pages/Home.tsx`          | Dashboard e navigazione verso i calcolatori                           |
-| `/calcolatore`      | `src/pages/Calculator.tsx`    | Simulazione regime forfettario                                        |
-| `/confronto`        | `src/pages/Comparison.tsx`    | Confronto forfettario vs ordinario                                    |
-| `/contributi`       | `src/pages/Contributions.tsx` | Simulatore contributi INPS                                            |
-| `/quanto-fatturare` | `src/pages/TargetNet.tsx`     | Calcolo inverso fatturato per netto obiettivo                         |
-| `/pianificazione`   | `src/pages/Planning.tsx`      | Pianificazione ricavi mensili                                         |
-| `/preventivo`       | `src/pages/QuoteBuilder.tsx`  | Editor preventivo, anteprima A4, autosalvataggio locale ed export PDF |
-| `/informativa`      | `src/pages/Sources.tsx`       | Disclaimer, privacy e fonti normative                                 |
-| `*`                 | `src/pages/NotFound.tsx`      | Documento `404.html` con status 404, `noindex` e link di recupero     |
+| Route               | Page                          | Responsibility                                                     |
+| ------------------- | ----------------------------- | ------------------------------------------------------------------ |
+| `/`                 | `src/pages/Home.tsx`          | Dashboard and navigation to calculators                            |
+| `/calcolatore`      | `src/pages/Calculator.tsx`    | Flat-rate regime simulation                                        |
+| `/confronto`        | `src/pages/Comparison.tsx`    | Flat-rate vs ordinary regime comparison                            |
+| `/contributi`       | `src/pages/Contributions.tsx` | INPS contribution simulator                                        |
+| `/quanto-fatturare` | `src/pages/TargetNet.tsx`     | Reverse revenue calculation for a target net income                |
+| `/pianificazione`   | `src/pages/Planning.tsx`      | Monthly revenue planning                                           |
+| `/preventivo`       | `src/pages/QuoteBuilder.tsx`  | Quote editor, A4 preview, local autosave, and PDF export           |
+| `/informativa`      | `src/pages/Sources.tsx`       | Disclaimer, privacy, and legal sources                             |
+| `*`                 | `src/pages/NotFound.tsx`      | `404.html` document with status 404, `noindex`, and recovery links |
 
-Ogni route indicizzabile produce un file statico omonimo (`index.html`, `calcolatore.html`, …) con metadati e contenuto già presenti; `sitemap.xml` e `404.html` sono generati nella stessa fase. I dettagli operativi sono in [seo-rendering.md](seo-rendering.md).
+Every indexable route produces a static file of the same name (`index.html`, `calcolatore.html`, ...) with metadata and content already present; `sitemap.xml` and `404.html` are generated in the same phase. Operational details are in [seo-rendering.md](seo-rendering.md).
 
-## Struttura del codice
+## Code layout
 
 ```text
 src/
-  App.tsx                  # Router, route condivise con l'SSR e lazy loading
-  pages/                   # Route pubbliche
-  components/              # Layout e componenti applicativi condivisi
+  App.tsx                  # Router, routes shared with SSR, and lazy loading
+  pages/                   # Public routes
+  components/              # Shared layout and application components
   content/
-    route-guides.ts        # Contenuti esplicativi, fonti e assunzioni per route
+    route-guides.ts        # Explanatory content, sources, and assumptions per route
   seo/
-    routes.ts              # Registry di metadati, canonical e sitemap
-    head.ts                # Tag head e JSON-LD
-    structured-data.ts     # Grafo JSON-LD
-    client-metadata.ts     # Aggiornamento head su navigazione client
-    route-loaders.ts       # Chunk lazy delle pagine
-    entry-server.tsx       # Entry SSR per il prerender
+    routes.ts              # Metadata, canonical, and sitemap registry
+    head.ts                # Head tags and JSON-LD
+    structured-data.ts     # JSON-LD graph
+    client-metadata.ts     # Head updates on client navigation
+    route-loaders.ts       # Lazy page chunks
+    entry-server.tsx       # SSR entry for prerendering
   lib/
-    calculations/          # Logica fiscale pura e testata
-    quote/                 # Modello preventivo, paginazione ed export PDF
-    fiscal-data.ts         # Costanti fiscali 2026
-    number-input.ts        # Normalizzazione input numerici non negativi
-    public-copy.ts         # Copy centralizzata per warning e messaggi pubblici
-    theme.ts               # Inizializzazione e persistenza del tema
-  store/                   # Zustand store per disclaimer e tema
-  test/                    # Setup Vitest
-components/ui/             # Primitivi UI condivisi
+    calculations/          # Pure, tested fiscal logic
+    quote/                 # Quote model, pagination, and PDF export
+    fiscal-data.ts         # 2026 fiscal constants
+    number-input.ts        # Non-negative numeric input normalization
+    public-copy.ts         # Centralized public warnings and messages
+    theme.ts               # Theme initialization and persistence
+  store/                   # Zustand stores for disclaimer and theme
+  test/                    # Vitest setup
+components/ui/             # Shared UI primitives
 scripts/
-  prerender.ts             # Genera HTML per route, 404.html e sitemap.xml
-  serve-static.mjs         # Server locale che emula regole Vercel e header
-  measure-performance.mjs  # Misurazioni lab CLS/LCP
-tests/e2e/                 # Test end-to-end Playwright (dev server)
-tests/seo/                 # Test su build statica, HTTP, idratazione e CLS
+  prerender.ts             # Generates route HTML, 404.html, and sitemap.xml
+  serve-static.mjs         # Local server emulating Vercel rules and headers
+  measure-performance.mjs  # Lab CLS/LCP measurements
+tests/e2e/                 # Playwright end-to-end tests (dev server)
+tests/seo/                 # Static build, HTTP, hydration, and CLS tests
 ```
 
-## Flusso dati
+## Data flow
 
-### Calcolatori fiscali
+### Tax calculators
 
-1. La pagina raccoglie gli input dell'utente.
-2. I dati vengono passati agli helper in `src/lib/calculations/`.
-3. La logica restituisce risultati tipizzati, disponibilita del regime ed eventuali warning.
-4. La UI renderizza risultati, grafici e copy senza round-trip verso server.
+1. The page collects user inputs.
+2. Data is passed to helpers in `src/lib/calculations/`.
+3. Logic returns typed results, regime availability, and any warnings.
+4. The UI renders results, charts, and copy without server round trips.
 
-Note operative:
+Operational notes:
 
-- Nel calcolatore forfettario, `contributiVersati` funziona come override opzionale; se vale `0`, il dominio usa la stima INPS della cassa selezionata come contributo dedotto e mostrato in UI.
-- Le viste `Calculator`, `Comparison` e `TargetNet` usano lo stato `available` per distinguere tra simulazione valida e caso oltre soglia di uscita immediata.
+- In the flat-rate calculator, `contributiVersati` works as an optional override; when it is `0`, the domain uses the INPS estimate for the selected fund as the contribution deducted and shown in the UI.
+- The `Calculator`, `Comparison`, and `TargetNet` views use the `available` state to distinguish a valid simulation from a case above the immediate-exit threshold.
 
-### Preventivo
+### Quote builder
 
-1. `src/pages/QuoteBuilder.tsx` gestisce il form tramite React Hook Form e `zodResolver`.
-2. La bozza viene salvata automaticamente in `localStorage` con debounce.
-3. L'anteprima A4 deriva dallo stato corrente del form.
-4. L'export PDF usa il DOM renderizzato come fonte di verità, ma passa sempre dalla validazione del form.
+1. `src/pages/QuoteBuilder.tsx` manages the form with React Hook Form and `zodResolver`.
+2. The draft is autosaved to `localStorage` with debounce.
+3. The A4 preview derives from the current form state.
+4. PDF export uses the rendered DOM as the source of truth, but always passes through form validation.
 
-Note operative:
+Operational notes:
 
-- Se lo storage locale non e disponibile o esaurisce lo spazio, la UI mostra un warning esplicito invece di fallire in silenzio.
-- Il logo del preventivo viene salvato nella bozza solo entro un limite dimensionale conservativo per ridurre errori di persistenza.
-- Il disclaimer iniziale e modellato come dialog non dismissibile: si chiude solo dopo conferma esplicita.
+- If local storage is unavailable or runs out of space, the UI shows an explicit warning instead of failing silently.
+- The quote logo is saved in the draft only within a conservative size limit to reduce persistence errors.
+- The initial disclaimer is modeled as a non-dismissible dialog: it closes only after explicit confirmation.
 
-## Persistenza client-side
+## Client-side persistence
 
-L'app non salva dati su server, ma usa `localStorage` per tre casi precisi.
+The app saves no data on a server, but uses `localStorage` for three specific cases.
 
-| Chiave                        | Modulo responsabile                              | Contenuto                                                                           |
-| ----------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `easypiva-disclaimer-storage` | `src/store/useStore.ts`                          | Stato di accettazione del disclaimer                                                |
-| `easypiva-theme-mode`         | `src/store/useThemeStore.ts`, `src/lib/theme.ts` | Preferenza tema `light` o `dark`                                                    |
-| `easypiva.quote-draft`        | `src/pages/QuoteBuilder.tsx`                     | Bozza del preventivo, incluse anagrafiche, righe, pagamenti, note ed eventuale logo |
+| Key                           | Responsible module                               | Content                                                                                        |
+| ----------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `easypiva-disclaimer-storage` | `src/store/useStore.ts`                          | Disclaimer acceptance state                                                                    |
+| `easypiva-theme-mode`         | `src/store/useThemeStore.ts`, `src/lib/theme.ts` | `light` or `dark` theme preference                                                             |
+| `easypiva.quote-draft`        | `src/pages/QuoteBuilder.tsx`                     | Quote draft, including supplier and customer details, rows, payments, notes, and optional logo |
 
-La chiave legacy `easypiva-storage` viene letta solo per migrare vecchi dati del disclaimer e non viene più usata come storage principale.
+The legacy `easypiva-storage` key is read only to migrate old disclaimer data and is no longer used as primary storage.
 
-## Qualità e test
+## Quality and tests
 
-- I test unitari e di integrazione UI sono eseguiti con Vitest; includono registry di metadati, tag head, JSON-LD, sitemap, metadata client e contenuti delle guide.
-- I test end-to-end sono raccolti in `tests/e2e/` con Playwright e girano su `http://127.0.0.1:4173` tramite `npm run dev:e2e`.
-- I test SEO in `tests/seo/` girano sulla build statica servita da `scripts/serve-static.mjs` su `http://127.0.0.1:4174` (`npm run test:e2e:seo`, dopo `npm run build`): verificano HTML prerenderizzato, canonical, redirect, 404, idratazione, struttura dei titoli e stabilità CLS/LCP.
-- Il comando di riferimento per la verifica locale completa è `npm run ci`, che include format check, TypeScript, ESLint, `fiscal:check`, Vitest, build, Playwright E2E e test SEO statici.
-- GitHub Actions installa Chromium prima della CI, così gli E2E sono parte della verifica automatica su push e pull request.
+- Unit and UI integration tests use Vitest; they cover the metadata registry, head tags, JSON-LD, sitemap, client metadata, and guide content.
+- End-to-end tests live in `tests/e2e/` with Playwright and run on `http://127.0.0.1:4173` through `npm run dev:e2e`.
+- SEO tests in `tests/seo/` run against the static build served by `scripts/serve-static.mjs` on `http://127.0.0.1:4174` (`npm run test:e2e:seo`, after `npm run build`): they verify prerendered HTML, canonical URLs, redirects, 404, hydration, heading structure, and CLS/LCP stability.
+- The reference command for full local verification is `npm run ci`, which includes format check, TypeScript, ESLint, `fiscal:check`, Vitest, build, Playwright E2E, and static SEO tests.
+- GitHub Actions installs Chromium before CI, so E2E tests are part of automatic verification on push and pull requests.
 
-## Automazioni GitHub
+## GitHub automation
 
-- `.github/workflows/ci.yml` esegue la pipeline applicativa con permessi minimi.
-- `.github/workflows/dependency-review.yml` controlla le pull request che modificano dipendenze.
-- `.github/dependabot.yml` mantiene aggiornamenti settimanali raggruppati per npm e github-actions con `open-pull-requests-limit: 5`.
-- `.github/ISSUE_TEMPLATE/` e `.github/PULL_REQUEST_TEMPLATE.md` standardizzano triage e review mantenendo il workflow `maintainers-only`.
+- `.github/workflows/ci.yml` runs the application pipeline with minimal permissions.
+- `.github/workflows/dependency-review.yml` checks pull requests that change dependencies.
+- `.github/dependabot.yml` maintains weekly grouped updates for npm and github-actions with `open-pull-requests-limit: 5`.
+- `.github/ISSUE_TEMPLATE/` and `.github/PULL_REQUEST_TEMPLATE.md` standardize triage and review while keeping the maintainers-only workflow.
 
-## Vincoli architetturali
+## Architectural constraints
 
-- Nessun backend applicativo o sistema di autenticazione.
-- Tutte le formule fiscali devono restare pure e verificabili.
-- La documentazione su privacy e storage deve riflettere il comportamento reale di `localStorage`.
-- Ogni modifica alle assunzioni fiscali richiede aggiornamento coordinato tra codice, ADR e copy pubblica.
+- No application backend or authentication system.
+- All fiscal formulas must remain pure and verifiable.
+- Privacy and storage documentation must reflect the actual `localStorage` behavior.
+- Every change to fiscal assumptions requires coordinated updates across code, ADR, and public copy.

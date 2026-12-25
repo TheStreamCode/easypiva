@@ -6,7 +6,7 @@
 - **Usage questions and workflows:** GitHub Discussions on this repository.
 - **Fiscal assumption reports:** GitHub Issues, with verifiable primary sources attached.
 - **Security problems:** see [`SECURITY.md`](SECURITY.md), never a public issue.
-- **Operational contacts:** [info@mikesoft.it](mailto:info@mikesoft.it).
+- **Operational contacts:** [michael@mikesoft.it](mailto:michael@mikesoft.it).
 
 ## Before asking
 
@@ -26,4 +26,4 @@ Best effort, usually within a week. Reports without reproduction steps, or fisca
 
 ## Maintainer
 
-Michael Gasperini (Mikesoft) - [info@mikesoft.it](mailto:info@mikesoft.it) - [mikesoft.it](https://mikesoft.it)
+Michael Gasperini (Mikesoft) - [michael@mikesoft.it](mailto:michael@mikesoft.it) - [mikesoft.it](https://mikesoft.it)

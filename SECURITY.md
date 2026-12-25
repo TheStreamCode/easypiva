@@ -1,51 +1,51 @@
 # Security Policy
 
-## Ambito
+## Scope
 
-EasyPIVA accetta segnalazioni relative a:
+EasyPIVA accepts reports about:
 
-- vulnerabilità del frontend o della supply chain;
-- problemi di privacy o disclosure non corretta dei dati locali;
-- comportamenti che possano esporre contenuti salvati nel browser;
-- configurazioni di build o deploy che introducano un rischio concreto.
+- frontend or supply-chain vulnerabilities;
+- privacy issues or incorrect disclosure of local data;
+- behavior that could expose content saved in the browser;
+- build or deployment configurations that introduce a concrete risk.
 
-## Come segnalare
+## How to report
 
-Usa preferibilmente il pulsante **Report a vulnerability** nella sezione Security del repository, che apre una segnalazione privata. In alternativa, invia una mail a `info@mikesoft.it` con oggetto `EasyPIVA Security Report`.
+Prefer the **Report a vulnerability** button in the repository Security section, which opens a private report. Alternatively, send an email to `michael@mikesoft.it` with the subject `EasyPIVA Security Report`.
 
-Non aprire issue pubbliche per vulnerabilità, proof of concept sfruttabili o problemi che possano esporre dati locali dell'utente.
+Do not open public issues for vulnerabilities, exploitable proofs of concept, or issues that could expose a user's local data.
 
-Nel messaggio includi, se possibile:
+In your message include, when possible:
 
-- descrizione del problema;
-- impatto atteso;
-- passaggi per riprodurlo;
-- versione, commit o branch coinvolto;
-- screenshot, log o proof of concept minimali.
+- a description of the problem;
+- the expected impact;
+- steps to reproduce it;
+- the affected version, commit, or branch;
+- minimal screenshots, logs, or proof of concept.
 
-Per proteggere gli utenti e il progetto, evita la disclosure pubblica prima di un primo triage.
+To protect users and the project, avoid public disclosure before an initial triage.
 
-## Versioni supportate
+## Supported versions
 
-Le segnalazioni vengono valutate con priorità sulla versione corrente del branch `main` e sull'ultima build pubblicata derivata da quel ramo.
+Reports are evaluated with priority on the current version of the `main` branch and the latest published build derived from that branch.
 
-## Tempi di risposta
+## Response times
 
-L'obiettivo è confermare la ricezione entro 5 giorni lavorativi e fornire aggiornamenti quando il problema è riproducibile e classificato.
+The goal is to confirm receipt within 5 business days and provide updates once the issue is reproducible and classified.
 
-## Controlli automatizzati
+## Automated controls
 
-Il repository usa:
+The repository uses:
 
-- CI GitHub con `npm run ci`;
-- Dependabot Alerts e pull request automatiche per gli aggiornamenti di sicurezza;
-- Dependency Review sulle pull request che modificano dipendenze.
-- CodeQL, secret scanning e push protection su GitHub.
+- GitHub CI with `npm run ci`;
+- Dependabot alerts and automatic pull requests for security updates;
+- Dependency Review on pull requests that change dependencies;
+- CodeQL, secret scanning, and push protection on GitHub.
 
-Questi controlli riducono il rischio supply-chain, ma non sostituiscono la segnalazione privata di vulnerabilità reali.
+These controls reduce supply-chain risk but do not replace private vulnerability reports for real issues.
 
-## Fuori ambito
+## Out of scope
 
-- richieste di supporto generiche non legate alla sicurezza;
-- domande sulle regole fiscali senza impatto di sicurezza o privacy;
-- problemi derivanti da modifiche fatte in fork di terze parti senza riproduzione sul codice upstream.
+- generic support requests unrelated to security;
+- questions about tax rules without a security or privacy impact;
+- issues caused by changes in third-party forks without a reproduction on the upstream code.

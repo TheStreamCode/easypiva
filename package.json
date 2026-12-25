@@ -7,10 +7,10 @@
   "engines": {
     "node": ">=24.0.0"
   },
-  "description": "Simulazioni fiscali italiane open source 2026 per regime forfettario, INPS e confronto regimi",
+  "description": "Open-source 2026 Italian tax simulations for the flat-rate regime, INPS contributions, and regime comparison",
   "author": {
     "name": "Michael Gasperini",
-    "email": "info@mikesoft.it",
+    "email": "michael@mikesoft.it",
     "url": "https://mikesoft.it"
   },
   "homepage": "https://easypiva.vercel.app",

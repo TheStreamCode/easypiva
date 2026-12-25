@@ -1,41 +1,41 @@
 name: Fiscal assumption update
-description: Segnala una possibile modifica normativa o assunzione fiscale da verificare.
+description: Report a possible regulatory change or fiscal assumption to verify.
 title: '[Fiscal]: '
 labels: ['fiscal-assumption', 'triage']
 body:
   - type: markdown
     attributes:
       value: |
-        EasyPIVA fornisce stime indicative. Questa issue serve a raccogliere riferimenti verificabili, non a fornire consulenza fiscale.
+        EasyPIVA provides indicative estimates. This issue collects verifiable references; it is not tax advice.
   - type: textarea
     id: assumption
     attributes:
-      label: Assunzione da verificare
-      description: Indica soglia, aliquota, scadenza o formula interessata.
-      placeholder: 'Esempio: aliquota Gestione Separata 2026...'
+      label: Assumption to verify
+      description: Name the threshold, rate, deadline, or formula involved.
+      placeholder: 'Example: 2026 Gestione Separata rate...'
     validations:
       required: true
   - type: textarea
     id: source
     attributes:
-      label: Fonte primaria
-      description: Link a fonte istituzionale o documento ufficiale.
-      placeholder: 'Agenzia Entrate, INPS, Gazzetta Ufficiale...'
+      label: Primary source
+      description: Link to an institutional source or official document.
+      placeholder: 'Agenzia delle Entrate, INPS, Gazzetta Ufficiale...'
     validations:
       required: true
   - type: textarea
     id: impact
     attributes:
-      label: Impatto atteso
-      description: Quali pagine, calcoli o documenti dovrebbero cambiare?
+      label: Expected impact
+      description: Which pages, calculations, or documents should change?
     validations:
       required: true
   - type: checkboxes
     id: checks
     attributes:
-      label: Conferme
+      label: Confirmations
       options:
-        - label: Ho incluso una fonte primaria o istituzionale.
+        - label: I included a primary or institutional source.
           required: true
-        - label: Capisco che EasyPIVA non fornisce consulenza fiscale.
+        - label: I understand that EasyPIVA does not provide tax advice.
           required: true
