@@ -21,19 +21,19 @@ export function buildProfileJson() {
 
 export function buildAssumptionChangelogMarkdown() {
   const lines: string[] = [
-    '# Storico delle assunzioni fiscali',
+    '# Fiscal assumption history',
     '',
-    'Generato da `src/lib/fiscal/assumption-changes.ts`. Non modificare a mano.',
+    'Generated from `src/lib/fiscal/assumption-changes.ts`. Do not edit by hand.',
     '',
   ];
 
   for (const entry of ASSUMPTION_CHANGES) {
     lines.push(`## ${entry.version} - ${entry.date}`, '');
-    lines.push(`Release app: ${entry.appRelease}`, '');
+    lines.push(`App release: ${entry.appRelease}`, '');
     lines.push(entry.summary, '');
 
     for (const change of entry.changes) {
-      const source = change.sourceId ? ` (fonte: ${change.sourceId})` : '';
+      const source = change.sourceId ? ` (source: ${change.sourceId})` : '';
       lines.push(`- \`${change.field}\`: ${change.from} -> ${change.to}${source}`);
     }
 

@@ -1,52 +1,52 @@
 name: Bug report
-description: Segnala un comportamento riproducibile dell'app.
+description: Report a reproducible behavior of the app.
 title: '[Bug]: '
 labels: ['bug', 'triage']
 body:
   - type: markdown
     attributes:
       value: |
-        Il repository segue un workflow maintainer-only. Le issue pubbliche sono usate solo per triage strutturato, non come canale di supporto.
+        This repository follows a maintainers-only workflow. Public issues are used only for structured triage, not as a support channel.
   - type: textarea
     id: summary
     attributes:
-      label: Sintesi
-      description: Descrivi il problema in modo concreto.
-      placeholder: 'Esempio: il calcolo del netto mostra...'
+      label: Summary
+      description: Describe the problem concretely.
+      placeholder: 'Example: the net pay calculation shows...'
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Passaggi per riprodurre
-      description: Elenca i passaggi minimi.
+      label: Steps to reproduce
+      description: List the minimal steps.
       placeholder: |
-        1. Apri ...
-        2. Inserisci ...
-        3. Osserva ...
+        1. Open ...
+        2. Enter ...
+        3. Observe ...
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Comportamento atteso
-      description: Cosa ti aspettavi succedesse?
+      label: Expected behavior
+      description: What did you expect to happen?
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
-      label: Comportamento effettivo
-      description: Cosa succede invece?
+      label: Actual behavior
+      description: What happens instead?
     validations:
       required: true
   - type: input
     id: browser
     attributes:
-      label: Browser e versione
+      label: Browser and version
       placeholder: 'Chrome 147, Edge 147, Firefox ...'
   - type: textarea
     id: context
     attributes:
-      label: Contesto aggiuntivo
-      description: Screenshot, log, dati inseriti o note utili. Non includere dati personali reali.
+      label: Additional context
+      description: Screenshots, logs, entered data, or useful notes. Do not include real personal data.

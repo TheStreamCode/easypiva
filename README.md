@@ -119,7 +119,6 @@ Repository documentation:
 - [Privacy and local storage](docs/privacy-and-storage.md)
 - [Fiscal assumptions](docs/ADRs/0001-fiscal-assumptions.md)
 - [Assumption versioning](docs/fiscal/versioning.md)
-- [Repository governance](docs/repository-governance.md)
 - [Asset provenance](docs/asset-provenance.md)
 - [Changelog](CHANGELOG.md)
 
@@ -128,7 +127,7 @@ Repository documentation:
 - Reproducible reports and accessibility or privacy problems: GitHub issues using the bug report form.
 - Reports about the fiscal assumptions: issues with verifiable primary sources.
 - Vulnerabilities: [SECURITY.md](SECURITY.md), never a public issue.
-- Operational contacts: [info@mikesoft.it](mailto:info@mikesoft.it).
+- Operational contacts: [michael@mikesoft.it](mailto:michael@mikesoft.it).
 - The repository does not provide tax advice, personalized assistance, or operational support.
 
 ## Contributing

@@ -5,7 +5,7 @@ contact_links:
     about: Ask usage questions and share workflows in GitHub Discussions
   - name: Security report
     url: https://github.com/TheStreamCode/easypiva/security/advisories/new
-    about: Segnala privatamente vulnerabilità o problemi privacy seguendo SECURITY.md.
-  - name: Contatto operativo
-    url: mailto:info@mikesoft.it?subject=EasyPIVA%20Repository
-    about: Usa questo canale per comunicazioni operative non legate alla sicurezza.
+    about: Report vulnerabilities or privacy issues privately following SECURITY.md.
+  - name: Operational contact
+    url: mailto:michael@mikesoft.it?subject=EasyPIVA%20Repository
+    about: Use this channel for operational communications unrelated to security.

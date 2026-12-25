@@ -1,60 +1,60 @@
-# Privacy e Storage Locale
+# Privacy and Local Storage
 
-## Principi operativi
+## Operating principles
 
-EasyPIVA è progettata con un approccio `local-first`.
+EasyPIVA is designed with a local-first approach.
 
-- I calcoli fiscali vengono eseguiti nel browser.
-- La generazione del preventivo e l'export PDF avvengono localmente.
-- Il progetto non richiede account utente.
-- Il codice del repository non invia automaticamente i dati dei calcolatori o del preventivo a backend applicativi.
-- I font Geist e Newsreader sono inclusi nella build e serviti dalla stessa origine, senza richieste a provider di font esterni.
+- Tax calculations run in the browser.
+- Quote generation and PDF export happen locally.
+- The project requires no user account.
+- The repository code does not automatically send calculator or quote data to application backends.
+- The Geist and Newsreader fonts are included in the build and served from the same origin, with no requests to external font providers.
 
-## Dati elaborati localmente
+## Data processed locally
 
-L'app può elaborare nel browser:
+The app may process the following in the browser:
 
-- dati economici inseriti nei calcolatori;
-- ipotesi su regime fiscale, contributi e obiettivi di netto;
-- contenuti del preventivo, inclusi dati fornitore, dati cliente, righe economiche, note e dettagli di pagamento;
-- eventuale logo caricato nel preventivo per la resa in anteprima ed export.
+- financial data entered in the calculators;
+- assumptions about tax regime, contributions, and net-income targets;
+- quote contents, including supplier data, customer data, line items, notes, and payment details;
+- an optional logo uploaded to the quote for preview and export rendering.
 
-## Dati persistiti nel browser
+## Data stored in the browser
 
-EasyPIVA usa `localStorage` per un set limitato di informazioni.
+EasyPIVA uses `localStorage` for a limited set of information.
 
-| Chiave                        | Finalità                                         | Dati salvati                                                               |
-| ----------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------- |
-| `easypiva-disclaimer-storage` | Ricordare l'accettazione del disclaimer iniziale | Stato booleano di accettazione                                             |
-| `easypiva-theme-mode`         | Ricordare il tema scelto                         | Valore `light` o `dark`                                                    |
-| `easypiva.quote-draft`        | Autosalvare la bozza del preventivo              | Dati fornitore, cliente, righe, importi, pagamenti, note ed eventuale logo |
-| `easypiva-storage`            | Compatibilità legacy                             | Vecchia chiave del disclaimer, letta solo in migrazione                    |
+| Key                           | Purpose                                       | Stored data                                                                 |
+| ----------------------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
+| `easypiva-disclaimer-storage` | Remember acceptance of the initial disclaimer | Boolean acceptance state                                                    |
+| `easypiva-theme-mode`         | Remember the selected theme                   | `light` or `dark` value                                                     |
+| `easypiva.quote-draft`        | Autosave the quote draft                      | Supplier, customer, line items, amounts, payments, notes, and optional logo |
+| `easypiva-storage`            | Legacy compatibility                          | Old disclaimer key, read only during migration                              |
 
-La bozza del preventivo puo contenere dati personali o aziendali immessi volontariamente dall'utente. Questi dati restano sul dispositivo e nel profilo browser in uso finché non vengono rimossi.
+The quote draft may contain personal or business data voluntarily entered by the user. This data stays on the device and in the browser profile in use until it is removed.
 
-Se `localStorage` non e disponibile o non ha spazio sufficiente, l'app continua a funzionare ma mostra un avviso visibile che indica il fallimento dell'autosalvataggio della bozza.
+If `localStorage` is unavailable or has insufficient space, the app keeps working but shows a visible warning that draft autosave failed.
 
-Per ridurre il rischio di errori di persistenza, il logo caricato nel preventivo viene accettato solo entro un limite dimensionale definito nel frontend prima della conversione in data URL.
+To reduce the risk of persistence errors, an uploaded quote logo is accepted only within a size limit defined in the frontend before conversion to a data URL.
 
-## Cosa non fa il codice dell'app
+## What the app code does not do
 
-- Non crea account o sessioni utente.
-- Non implementa analytics o cookie di profilazione.
-- Non sincronizza automaticamente i dati verso API o database del progetto.
+- It does not create user accounts or sessions.
+- It does not implement analytics or profiling cookies.
+- It does not automatically synchronize data to project APIs or databases.
 
-Se l'utente apre link esterni verso siti terzi, la navigazione successiva ricade nelle policy del sito di destinazione.
+If the user opens external links to third-party sites, subsequent browsing falls under the destination site's policies.
 
-## Come cancellare i dati locali
+## How to delete local data
 
-- Rimuovere i dati del sito dalle impostazioni del browser.
-- Eliminare le singole chiavi da `localStorage` tramite DevTools, se serve un reset selettivo.
-- Su dispositivi condivisi, cancellare la bozza del preventivo dopo l'uso è la scelta più prudente.
+- Remove site data from the browser settings.
+- Delete individual keys from `localStorage` through DevTools for a selective reset.
+- On shared devices, deleting the quote draft after use is the safest choice.
 
-## Note di manutenzione
+## Maintenance notes
 
-Se cambia il comportamento di persistenza o il perimetro dei dati trattati, aggiorna in modo coordinato:
+If persistence behavior or the scope of processed data changes, update the following together:
 
 - `docs/privacy-and-storage.md`
 - `docs/architecture.md`
 - `src/pages/Sources.tsx`
-- eventuale copy pubblica o documentazione legale correlata
+- any related public copy or legal documentation

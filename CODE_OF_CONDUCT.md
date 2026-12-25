@@ -1,31 +1,31 @@
 # Code of Conduct
 
-## Impegno
+## Commitment
 
-EasyPIVA è un progetto pubblico mantenuto con workflow `maintainers-only`. Anche se il repository non accetta contributi esterni come canale operativo ordinario, ogni interazione pubblica collegata al progetto deve restare professionale, rispettosa e utile.
+EasyPIVA is a public project maintained with a maintainers-only workflow. Even though the repository does not accept external contributions as a regular operational channel, every public interaction connected to the project must remain professional, respectful, and useful.
 
-## Comportamenti attesi
+## Expected behavior
 
-- Comunicare in modo chiaro e rispettoso.
-- Restare sul merito tecnico, documentale o fiscale del problema.
-- Fornire passaggi riproducibili, fonti verificabili o contesto concreto.
-- Evitare dati personali reali in issue, screenshot o esempi pubblici.
-- Segnalare vulnerabilità e problemi privacy tramite `SECURITY.md`, non in pubblico.
+- Communicate clearly and respectfully.
+- Stay on the technical, documentation, or fiscal merits of the issue.
+- Provide reproducible steps, verifiable sources, or concrete context.
+- Avoid real personal data in public issues, screenshots, or examples.
+- Report vulnerabilities and privacy issues through `SECURITY.md`, not in public.
 
-## Comportamenti non accettati
+## Unacceptable behavior
 
-- Linguaggio offensivo, discriminatorio o intimidatorio.
-- Molestie, attacchi personali o pressione indebita sui maintainer.
-- Pubblicazione di dati personali, credenziali, dettagli bancari o informazioni sensibili.
-- Disclosure pubblica di vulnerabilità prima del triage privato.
-- Uso delle issue come canale di consulenza fiscale, legale o contabile.
+- Offensive, discriminatory, or intimidating language.
+- Harassment, personal attacks, or undue pressure on maintainers.
+- Publishing personal data, credentials, banking details, or sensitive information.
+- Public disclosure of vulnerabilities before private triage.
+- Using issues as a channel for tax, legal, or accounting advice.
 
-## Applicazione
+## Enforcement
 
-I maintainer possono modificare, chiudere, bloccare o rimuovere contenuti e conversazioni che non rispettano queste regole. Nei casi gravi possono limitare l'interazione con il repository.
+Maintainers may edit, close, lock, or remove content and conversations that do not follow these rules. In serious cases they may limit interaction with the repository.
 
-## Contatti
+## Contact
 
-Per problemi di condotta non legati alla sicurezza, scrivi a `info@mikesoft.it`.
+For conduct issues unrelated to security, write to `michael@mikesoft.it`.
 
-Per vulnerabilità o problemi privacy, segui `SECURITY.md`.
+For vulnerabilities or privacy issues, follow `SECURITY.md`.

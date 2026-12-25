@@ -1,41 +1,41 @@
-# Versionamento delle assunzioni fiscali
+# Fiscal assumption versioning
 
-EasyPIVA calcola le stime con un insieme di regole che cambia nel tempo: soglie, aliquote, coefficienti, massimali, formule di detrazione e regole di arrotondamento. Ogni insieme è un **profilo fiscale** identificato da un numero di versione e conservato in modo immutabile, così una stima può essere ricostruita anche dopo un aggiornamento normativo.
+EasyPIVA calculates estimates with a set of rules that changes over time: thresholds, rates, coefficients, caps, deduction formulas, and rounding rules. Each set is a **fiscal profile** identified by a version number and kept immutable, so an estimate can be reconstructed even after a regulatory update.
 
-## Cosa contiene un profilo
+## What a profile contains
 
-Il tipo `FiscalProfile` in `src/lib/fiscal/types.ts` raccoglie:
+The `FiscalProfile` type in `src/lib/fiscal/types.ts` contains:
 
-- `year`, `version` (`<anno>.<progressivo>`, per esempio `2026.1`), `status` (`current` o `archived`), `validFrom`, `validTo`, `reviewedAt`;
-- le fonti primarie (`sources`), con id stabile, etichetta e URL;
-- le regole di arrotondamento (`rounding`);
-- tutte le costanti usate dai calcoli (`constants`), comprese detrazioni, imposta sostitutiva, limiti e coefficienti ATECO;
-- un `checksum` sha256 del contenuto canonico, usato come impronta del profilo.
+- `year`, `version` (`<year>.<sequence>`, for example `2026.1`), `status` (`current` or `archived`), `validFrom`, `validTo`, `reviewedAt`;
+- primary sources (`sources`), with a stable id, label, and URL;
+- rounding rules (`rounding`);
+- all constants used by calculations (`constants`), including deductions, substitute tax, limits, and ATECO coefficients;
+- a SHA-256 `checksum` of the canonical content, used as the profile fingerprint.
 
-Il profilo attivo è `CURRENT_PROFILE` in `src/lib/fiscal/index.ts`. I profili precedenti restano nello stesso registro e non vengono modificati.
+The active profile is `CURRENT_PROFILE` in `src/lib/fiscal/index.ts`. Previous profiles stay in the same registry and are not modified.
 
-## Regole di modifica
+## Change rules
 
-1. Una modifica a un'aliquota, una soglia, un coefficiente, una formula o una regola di arrotondamento richiede una **nuova versione**, per esempio `2026.2`.
-2. Si crea un nuovo file in `src/lib/fiscal/profiles/<versione>.ts`; il profilo precedente viene marcato `status: 'archived'` e riceve `validTo` al giorno precedente all'efficacia della nuova versione. Non si modifica un profilo già rilasciato.
-3. Si registra la modifica in `src/lib/fiscal/assumption-changes.ts` con data, release app, campi cambiati (`prima` → `dopo`) e id della fonte.
-4. Si aggiornano l'ADR fiscale, il `CHANGELOG.md` e i test che citano la versione.
-5. Si eseguono `npm run fiscal:checksum` e `npm run fiscal:write`, poi `npm run fiscal:check` e `npm run ci`. La CI esegue `fiscal:check`: se le costanti cambiano senza aggiornare checksum e artefatti, la pipeline fallisce.
-6. La versione delle assunzioni è indipendente dalla versione dell'app. Una release può contenere solo modifiche tecniche; una modifica fiscale invece deve comparire in entrambe.
+1. A change to a rate, threshold, coefficient, formula, or rounding rule requires a **new version**, for example `2026.2`.
+2. Create a new file in `src/lib/fiscal/profiles/<version>.ts`; the previous profile is marked `status: 'archived'` and receives `validTo` on the day before the new version takes effect. A released profile is never edited.
+3. Record the change in `src/lib/fiscal/assumption-changes.ts` with the date, app release, changed fields (`before` -> `after`), and source id.
+4. Update the fiscal ADR, `CHANGELOG.md`, and tests that mention the version.
+5. Run `npm run fiscal:checksum` and `npm run fiscal:write`, then `npm run fiscal:check` and `npm run ci`. CI runs `fiscal:check`: if constants change without updating checksum and artifacts, the pipeline fails.
+6. The assumption version is independent from the app version. A release may contain technical changes only; a fiscal change must appear in both.
 
-Le modifiche in corso d'anno seguono la data di efficacia della norma: il profilo precedente si chiude il giorno prima, quello nuovo inizia il giorno di entrata in vigore. Il calendario fiscale e le scadenze non sono versionati nel profilo.
+Changes during the year follow the effective date of the rule: the previous profile closes the day before, and the new profile starts on the effective date. The fiscal calendar and deadlines are not versioned in the profile.
 
-## Checksum e JSON pubblico
+## Checksum and public JSON
 
-`src/lib/fiscal/canonical.ts` produce una rappresentazione deterministica del profilo: chiavi in ordine fisso, `null` al posto di `Infinity` per l'ultimo scaglione IRPEF, nessun campo variabile come la data di generazione. Il checksum è lo sha256 di quella stringa e non include se stesso.
+`src/lib/fiscal/canonical.ts` produces a deterministic representation of the profile: keys in fixed order, `null` instead of `Infinity` for the last IRPEF bracket, and no variable fields such as the generation date. The checksum is the SHA-256 of that string and does not include itself.
 
-`public/fiscal-profile.json` è generato da `npm run fiscal:write` e contiene `schemaVersion`, la versione corrente e l'elenco completo dei profili con fonti, costanti, validità e checksum. Non va modificato a mano: `npm run fiscal:check` verifica che sia allineato al codice.
+`public/fiscal-profile.json` is generated by `npm run fiscal:write` and contains `schemaVersion`, the current version, and the full list of profiles with sources, constants, validity, and checksum. Do not edit it by hand: `npm run fiscal:check` verifies that it matches the code.
 
-Per verificare l'integrità dopo un cambio intenzionale: `npm run fiscal:checksum -- --check`. Per rigenerare checksum e artefatti: `npm run fiscal:checksum` e `npm run fiscal:write`.
+To verify integrity after an intentional change: `npm run fiscal:checksum -- --check`. To regenerate checksum and artifacts: `npm run fiscal:checksum` and `npm run fiscal:write`.
 
-## Ricalcolare una stima passata
+## Recalculating a past estimate
 
-Il ricalcolo usa il profilo archiviato, non quello corrente:
+Recalculation uses the archived profile, not the current one:
 
 ```bash
 npm run fiscal:recalc -- --list
@@ -43,7 +43,7 @@ npm run fiscal:recalc -- --profile 2026.1 --input '{"ricavi":50000,"atecoId":"8"
 npm run fiscal:recalc -- --profile 2026.1 --input @input.json
 ```
 
-L'output è JSON e contiene metadati del profilo (`version`, `validFrom`, `validTo`, `checksum`), input normalizzato e risultato. Per una riproduzione completa si parte dal tag della release che conteneva il profilo:
+The output is JSON and contains profile metadata (`version`, `validFrom`, `validTo`, `checksum`), normalized input, and result. For a full reproduction, start from the release tag that contained the profile:
 
 ```bash
 git checkout v1.2.0
@@ -51,8 +51,8 @@ npm ci
 npm run fiscal:recalc -- --profile 2026.1 --input @input.json
 ```
 
-Limite noto: il ricalcolo riproduce i numeri, non necessariamente il layout dei PDF o delle schermate di una versione precedente.
+Known limitation: recalculation reproduces the numbers, not necessarily the PDF or screen layout of a previous version.
 
-## Profili archiviati e accesso storico
+## Archived profiles and historical access
 
-La pagina `/informativa` elenca i profili disponibili, lo storico degli aggiornamenti e il link al JSON pubblico. I profili archiviati non sono selezionabili dall'interfaccia: il ricalcolo avviene da CLI o dal codice della release corrispondente. Le release Git sono la fonte di verità per ricostruire una versione dell'app; il JSON pubblico e il checksum permettono di verificare che le costanti siano quelle dichiarate.
+The `/informativa` page lists available profiles, the update history, and the public JSON link. Archived profiles cannot be selected in the interface: recalculation happens from the CLI or the code of the corresponding release. Git releases are the source of truth for reconstructing an app version; the public JSON and checksum verify that constants match the declared ones.

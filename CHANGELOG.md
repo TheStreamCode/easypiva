@@ -1,105 +1,105 @@
 # Changelog
 
-Tutte le modifiche rilevanti a EasyPIVA vengono tracciate in questo file.
+All notable changes to EasyPIVA are tracked in this file.
 
 ## [Unreleased]
 
-- SEO e rendering: aggiunto un registry unico di metadati per le otto route pubbliche (`src/seo/routes.ts`) e un prerender statico di build (`scripts/prerender.ts` + entry SSR) che genera per ogni route un documento con title, description, self-canonical, Open Graph, Twitter Card, JSON-LD, H1 e contenuto principale già presenti prima dell'esecuzione del JavaScript; il client idrata il markup precaricando il chunk della route corrente, mentre la navigazione client aggiorna gli stessi tag dalla medesima sorgente.
-- routing: rimossa la rewrite catch-all di `vercel.json`; abilitati `cleanUrls` e `trailingSlash: false`, generati `404.html` con status 404 e `sitemap.xml` dal registry. Le route canoniche rispondono 200 con canonical pulito, query e slash producono redirect/url canonical, varianti di maiuscole e URL sconosciuti rispondono 404 `noindex` senza canonical né JSON-LD. Aggiunta una pagina 404 con link di recupero.
-- contenuti: aggiunte guide italiane specifiche per route sotto ogni strumento (spiegazione, esempio verificato sui calcoli, assunzioni, limiti, fonti primarie, data di revisione e maintainer Michael Gasperini / Mikesoft) e mantenuto il disclaimer esistente; aggiornati footer e contenuti dell'informativa.
-- dati strutturati e social: aggiunto JSON-LD veritiero (`WebApplication`, `WebPage`, `WebSite`, `Person`, `Organization`, offerta gratuita in EUR) senza rating, recensioni o FAQ inventate; completati Open Graph e Twitter Card con l'immagine 1280×640 già presente, copiata in `public/og/`.
-- `/preventivo`: il titolo del documento preventivo diventa un H2 in anteprima ed export, mantenendo un solo H1 di pagina e la copia di export `aria-hidden` fuori schermo.
-- performance: eliminato il layout shift del footer su desktop causato dal fallback Suspense sostituito dal chunk lazy; CLS desktop `/preventivo` da 0,16 a 0,0002, `/calcolatore` da 0,09 a 0,0001, mobile 0,00; LCP invariato nel confronto locale. Aggiunti misurazioni riproducibili (`npm run perf:measure`) e test Playwright di stabilità.
-- test e documentazione: nuovi test unitari su metadata, head, JSON-LD, sitemap, canonical, guide, struttura H1 e 404; nuova suite Playwright statica (`tests/seo/`, `npm run test:e2e:seo`) su build servita con regole Vercel; aggiornata la documentazione (`docs/seo-rendering.md`, architettura, AGENTS, README, provenienza asset).
+- SEO and rendering: added a single metadata registry for the eight public routes (`src/seo/routes.ts`) and a static build prerender (`scripts/prerender.ts` + SSR entry) that generates a document for each route with title, description, self-canonical, Open Graph, Twitter Card, JSON-LD, H1, and main content already present before JavaScript runs; the client hydrates the markup by preloading the current route chunk, while client navigation updates the same tags from the same source.
+- routing: removed the catch-all rewrite from `vercel.json`; enabled `cleanUrls` and `trailingSlash: false`, generated `404.html` with status 404 and `sitemap.xml` from the registry. Canonical routes answer 200 with a clean canonical URL, query strings and slashes produce redirects or canonical URLs, and case variants and unknown URLs answer 404 `noindex` with no canonical or JSON-LD. Added a 404 page with recovery links.
+- content: added Italian route-specific guides under each tool (explanation, example verified against the calculations, assumptions, limits, primary sources, review date, and maintainer Michael Gasperini / Mikesoft) and kept the existing disclaimer; updated footers and information page content.
+- structured data and social: added truthful JSON-LD (`WebApplication`, `WebPage`, `WebSite`, `Person`, `Organization`, free offer in EUR) with no ratings, reviews, or invented FAQ; completed Open Graph and Twitter Card with the existing 1280x640 image, copied to `public/og/`.
+- `/preventivo`: the quote document title becomes an H2 in preview and export, keeping a single page H1 and the off-screen `aria-hidden` export copy.
+- performance: eliminated the desktop footer layout shift caused by the Suspense fallback being replaced by the lazy chunk; desktop CLS for `/preventivo` from 0.16 to 0.0002, `/calcolatore` from 0.09 to 0.0001, mobile 0.00; LCP unchanged in the local comparison. Added reproducible measurements (`npm run perf:measure`) and Playwright stability tests.
+- tests and documentation: new unit tests for metadata, head, JSON-LD, sitemap, canonical URLs, guides, H1 structure, and 404; new static Playwright suite (`tests/seo/`, `npm run test:e2e:seo`) against the build served with Vercel rules; updated documentation (`docs/seo-rendering.md`, architecture, AGENTS, README, asset provenance).
 
 ## [1.2.0] - 2026-10-25
 
-- corretto il limite dei redditi da lavoro dipendente e assimilati per l'accesso al regime forfettario: 30.000€ (art. 233, comma 1, lett. f, TUIR 2026 — D.Lgs. 117/2026) invece di 35.000€, con test sui valori di soglia (29.999/30.000/30.001) e aggiornamento di copy pubblica e ADR fiscale.
-- aggiornate le fonti normative pubbliche al quadro vigente: TUIR 2026 (D.Lgs. 117/2026, artt. 11, 13, 232-243 e Allegato D) e TU-IVA 2026 (D.Lgs. 10/2026) nella pagina Informativa, nell'ADR fiscale, nei README e nei commenti delle costanti, al posto della L. 190/2014 i cui commi 54-89 sono abrogati; aggiunto un test che verifica i link alle fonti primarie.
-- reso recuperabile il preventivo: aggiunti un ErrorBoundary globale e uno dedicato alla pagina con azione di ripristino della bozza, paginazione protetta con messaggio accessibile al posto del crash, limiti di lunghezza su titolo, note, voci e campi anagrafici, e troncamento automatico delle bozze salvate non più impaginabili.
-- rimosso l'inserimento di dati dimostrativi nel preventivo: i campi opzionali vuoti non vengono più sostituiti con P.IVA, codice fiscale, città e recapiti fittizi, che finivano nel documento esportato; aggiunto un test end-to-end che esporta un PDF compilando solo i campi obbligatori.
-- corretto il budget verticale dell'impaginazione A4: il contenuto viene dimensionato sul box reale (257 mm) e tiene conto dei 4 mm tra i blocchi, evitando sezioni tagliate in anteprima e nel PDF; aggiunto un test end-to-end che verifica l'assenza di overflow.
-- resi coerenti e trasparenti i numeri fiscali: la torta del calcolatore somma ai ricavi, il confronto regimi sottrae gli stessi costi effettivi a entrambi i regimi, il delta non è mostrato quando il forfettario non è applicabile e sono esplicitati IRAP/INAIL/cassa/acconti esclusi; chiarito che il "netto" mostrato non sottrae i costi effettivi.
-- prorazionato il contributo fisso INPS per i mesi di attività inferiori all'anno e bloccate le simulazioni non eleggibili (spese per dipendenti oltre 20.000€, redditi da lavoro dipendente oltre 30.000€); allineate le etichette ATECO all'Allegato D del TUIR 2026.
-- aggiunta nel preventivatore una nota sulle regole IVA del regime forfettario (nessuna rivalsa, motivazione dell'esenzione, fatturazione elettronica).
-- migliorata l'esperienza mobile e l'accessibilità: anteprima A4 sempre interamente visibile con pinch-zoom e zoom rotella non passivo, barra CTA sotto l'header, target di tocco da 44 px, contrasto dei testi secondari in dark mode, palette dei grafici leggibile con legenda in colore di primo piano, menu mobile scorrevole, titoli che vanno a capo con testo ingrandito al 200% e input numerici con tastiera decimale.
-- introdotto un input numerico che conserva il testo durante la digitazione: ora è possibile inserire importi con virgola o punto decimale in calcolatore, confronto, contributi, quanto fatturare e pianificazione, con normalizzazione al blur.
-- migliorata l'accessibilità dei form: errori associati ai campi con `aria-invalid`/`aria-describedby`, focus sul primo campo non valido, wizard con progressbar annunciata, risultati del calcolatore annunciati, suggerimenti di compilazione automatica nel preventivo e bottone "Ingrandisci" visibile da tastiera.
-- rifinita la copy italiana ("Città", "Validità", "Unità", "non è più disponibile", toggle tema e chiusura dialoghi in italiano) e completato `llms.txt` con le tre route mancanti (quanto fatturare, pianificazione, preventivo).
-- aggiornate le dipendenze transitive con le correzioni non-breaking di `npm audit` (ora nessuna vulnerabilità nota) e aggiunto il controllo `npm audit` alla pipeline CI.
-- l'export PDF del calcolatore carica `jsPDF` solo quando l'utente esporta, togliendo la libreria dal bundle iniziale della pagina.
-- escluse da ESLint e Prettier le directory di lavoro locali (`.review`, `.tmp`, coverage, report di test) per evitare che artefatti non versionati facciano fallire i controlli.
-- rimosso il riquadro di sfondo diverso attorno al pulsante "Ho compreso, inizia" nel disclaimer iniziale: il footer del modale ora è trasparente e allineato al contenuto.
-- introdotto il versioning delle assunzioni fiscali (`FISCAL_PROFILE`, versione 2026.1): la versione è mostrata nella pagina Informativa, nei risultati del calcolatore e nel titolo del PDF esportato, così ogni stima resta ricondotta all'insieme di regole che l'ha prodotta; regola di aggiornamento documentata nell'ADR fiscale e coperta da test.
-- completato il versionamento delle assunzioni: profili immutabili per versione sotto `src/lib/fiscal/profiles/` con intervallo di validità, checksum sha256, registro `PROFILES` e calcoli eseguibili con un profilo esplicito; `fiscal-data.ts` resta il facade di compatibilità.
-- aggiunti `assumption-changes.ts`, `public/fiscal-profile.json` e `docs/fiscal/assumption-changelog.md` generati da script deterministici, con `npm run fiscal:check` nella CI che blocca modifiche alle costanti senza aggiornamento di versione, checksum e artefatti.
-- aggiunti `docs/fiscal/versioning.md` e `npm run fiscal:recalc` per ricalcolare una stima con un profilo archiviato; `/informativa` mostra versione, checksum, link al JSON pubblico, storico degli aggiornamenti e profili disponibili.
-- metadati di riproducibilità: versione app e profilo fiscale nel PDF del calcolatore con data di generazione, versione app nel footer del preventivo; regole di arrotondamento dichiarate nel profilo e condivise con la formattazione valuta e il calcolo del preventivo.
-- release 1.2.0: versioni allineate in `package.json`, `package-lock.json` e `CITATION.cff`, con ADR, README e AGENTS aggiornati alla nuova struttura dei profili fiscali.
+- fixed the employment and similar income limit for access to the flat-rate regime: EUR 30,000 (article 233, paragraph 1, letter f, TUIR 2026 - Legislative Decree 117/2026) instead of EUR 35,000, with tests on the threshold values (29,999/30,000/30,001) and updates to public copy and the fiscal ADR.
+- updated public legal sources to the current framework: TUIR 2026 (Legislative Decree 117/2026, articles 11, 13, 232-243 and Annex D) and TU-IVA 2026 (Legislative Decree 10/2026) on the Information page, in the fiscal ADR, in the READMEs, and in constant comments, replacing Law 190/2014 whose paragraphs 54-89 are repealed; added a test that verifies the primary source links.
+- made the quote builder recoverable: added a global ErrorBoundary and a page-specific one with a draft restore action, protected pagination with an accessible message instead of a crash, length limits on title, notes, rows, and personal details, and automatic truncation of saved drafts that can no longer be paginated.
+- removed demo data insertion in the quote builder: empty optional fields are no longer replaced with fictitious VAT number, tax code, city, and contact details that ended up in the exported document; added an end-to-end test that exports a PDF by filling only required fields.
+- fixed the vertical layout budget of A4 pagination: content is sized on the real box (257 mm) and accounts for the 4 mm between blocks, avoiding clipped sections in preview and PDF; added an end-to-end test that verifies there is no overflow.
+- made fiscal figures consistent and transparent: the calculator pie chart adds to revenue, the regime comparison subtracts the same actual costs from both regimes, the delta is not shown when the flat-rate regime is not applicable, and IRAP/INAIL/fund/advance payments excluded are spelled out; clarified that the displayed "net" does not subtract actual costs.
+- prorated the fixed INPS contribution for partial years of activity and blocked ineligible simulations (employee expenses above EUR 20,000, employment income above EUR 30,000); aligned ATECO labels to Annex D of TUIR 2026.
+- added a note in the quote builder about flat-rate VAT rules (no VAT charging, exemption rationale, electronic invoicing).
+- improved mobile experience and accessibility: A4 preview always fully visible with pinch-zoom and non-passive wheel zoom, CTA bar below the header, 44 px touch targets, contrast of secondary text in dark mode, readable chart palette with foreground-colored legend, scrollable mobile menu, headings that wrap with text enlarged at 200%, and numeric inputs with a decimal keyboard.
+- introduced a numeric input that preserves text while typing: amounts can now be entered with a comma or decimal point in calculator, comparison, contributions, target net, and planning, with normalization on blur.
+- improved form accessibility: errors associated with fields through `aria-invalid`/`aria-describedby`, focus on the first invalid field, wizard with announced progressbar, announced calculator results, autofill hints in the quote builder, and a keyboard-visible "Zoom in" button.
+- refined Italian copy ("Città", "Validità", "Unità", "non è più disponibile", theme toggle and dialog close in Italian) and completed `llms.txt` with the three missing routes (quanto fatturare, pianificazione, preventivo).
+- updated transitive dependencies with the non-breaking fixes from `npm audit` (now no known vulnerabilities) and added the `npm audit` check to the CI pipeline.
+- calculator PDF export loads `jsPDF` only when the user exports, removing the library from the initial page bundle.
+- excluded local working directories (`.review`, `.tmp`, coverage, test reports) from ESLint and Prettier so unversioned artifacts cannot fail checks.
+- removed the differently colored background box around the "Ho compreso, inizia" button in the initial disclaimer: the modal footer is now transparent and aligned with the content.
+- introduced fiscal assumption versioning (`FISCAL_PROFILE`, version 2026.1): the version is shown on the Information page, in calculator results, and in the exported PDF title, so every estimate remains tied to the rule set that produced it; the update rule is documented in the fiscal ADR and covered by tests.
+- completed assumption versioning: immutable per-version profiles under `src/lib/fiscal/profiles/` with validity interval, SHA-256 checksum, `PROFILES` registry, and calculations executable with an explicit profile; `fiscal-data.ts` remains the compatibility facade.
+- added `assumption-changes.ts`, `public/fiscal-profile.json`, and `docs/fiscal/assumption-changelog.md` generated by deterministic scripts, with `npm run fiscal:check` in CI blocking constant changes without version, checksum, and artifact updates.
+- added `docs/fiscal/versioning.md` and `npm run fiscal:recalc` to recalculate an estimate with an archived profile; `/informativa` shows version, checksum, public JSON link, update history, and available profiles.
+- reproducibility metadata: app version and fiscal profile in the calculator PDF with generation date, app version in the quote footer; rounding rules declared in the profile and shared with currency formatting and quote calculation.
+- release 1.2.0: versions aligned in `package.json`, `package-lock.json`, and `CITATION.cff`, with ADR, README, and AGENTS updated to the new fiscal profile structure.
 
 ## [1.1.1] - 2026-08-08
 
-- corretto il calcolo INPS 2026 per Artigiani e Commercianti distinguendo il massimale di 93.707€ per chi possiede anzianità contributiva al 31 dicembre 1995 dal massimale di 122.295€ applicabile negli altri casi, con scelta esplicita nei tre simulatori e nel confronto regimi;
-- documentate le due fasce di massimale nell'ADR fiscale e nella pagina informativa, ora collegata direttamente alle fonti normative primarie;
-- corrette la data predefinita del preventivo affinché usi il giorno locale e la persistenza dell'ultima modifica ancora in debounce alla chiusura della pagina;
-- limitato l'upload del logo a PNG, JPEG e WebP entro 1 MB, sanificando anche le bozze già archiviate e mostrando messaggi accessibili in caso di errore;
-- aggiunto un messaggio accessibile quando la generazione PDF fallisce;
-- migliorata l'accessibilità con skip link, titoli documento per route, menu mobile modale con gestione nativa di focus ed Escape, etichetta testuale del grafico del calcolatore e contrasto corretto nella hero;
-- eliminato il layout shift del primo caricamento rendendo eager la piccola home e mantenendo il lazy loading per le route applicative più pesanti;
-- aggiunti test axe end-to-end sulle otto route pubbliche e test unitari per massimali INPS, data locale, logo e gestione errori;
-- aggiunti `robots.txt`, `sitemap.xml` e `llms.txt` statici per rendere esplicite le route pubbliche e la natura informativa del progetto;
-- riorganizzato il README in modo product-first, chiarito l'ambito delle issue e aggiunta una social preview GitHub dedicata con provenienza documentata;
-- aggiornate le dipendenze transitive interessate dagli advisory npm; `npm audit` non rileva vulnerabilità note.
+- fixed the 2026 INPS calculation for Artisans and Merchants by distinguishing the EUR 93,707 cap for those with contribution seniority as of 31 December 1995 from the EUR 122,295 cap applicable in other cases, with an explicit choice in the three simulators and in the regime comparison;
+- documented the two cap tiers in the fiscal ADR and Information page, now linked directly to primary legal sources;
+- fixed the default quote date to use the local day and the persistence of the last debounced change when the page closes;
+- limited logo upload to PNG, JPEG, and WebP within 1 MB, also sanitizing already stored drafts and showing accessible error messages;
+- added an accessible message when PDF generation fails;
+- improved accessibility with a skip link, per-route document titles, modal mobile menu with native focus and Escape handling, text label for the calculator chart, and corrected contrast in the hero;
+- eliminated the first-load layout shift by making the small home page eager and keeping lazy loading for heavier application routes;
+- added axe end-to-end tests on the eight public routes and unit tests for INPS caps, local date, logo, and error handling;
+- added static `robots.txt`, `sitemap.xml`, and `llms.txt` to make public routes and the project's informational nature explicit;
+- reorganized the README in a product-first way, clarified the scope of issues, and added a dedicated GitHub social preview with documented provenance;
+- updated transitive dependencies affected by npm advisories; `npm audit` reports no known vulnerabilities.
 
 ## [1.1.0] - 2026-08-02
 
-- rimosse le devDependencies inutilizzate `@types/express` (nessun uso di Express nel progetto) e `autoprefixer` (il progetto non ha una pipeline PostCSS: Tailwind CSS v4 passa da `@tailwindcss/vite`), per un totale di 14 pacchetti in meno nell'albero di installazione;
-- aggiunti i metadata `bugs` e `keywords` in `package.json`, allineati ai topic GitHub del repository;
-- aggiunti `repository-code` e `date-released` a `CITATION.cff` e allineata la versione citabile;
-- ignorati `.playwright-mcp/` e `.vercel/` per evitare che artefatti locali di tooling finiscano nel branch principale;
-- README esteso con link alla web app pubblicata, sezione di deployment su Vercel e struttura del repository;
-- `AGENTS.md` riscritto come guida operativa completa per agenti e maintainer (architettura, comandi verificati, file generati, aree fiscali delicate, versioning, release e deployment);
-- aggiunto `CITATION.cff` alla checklist di release in `docs/repository-governance.md`;
-- aggiornato il runtime di sviluppo e CI da Node.js 20 EOL a Node.js 24 LTS, con `.nvmrc`, vincoli `engines`, npm dichiarato e tipi Node allineati;
-- migrato il routing dichiarativo da `react-router-dom` 7 a `react-router` 8, eliminando l'alert di sicurezza relativo ai percorsi RSC non usati dall'app;
-- corretto il calcolo inverso del fatturato affinché rispetti il massimale INPS anche per obiettivi elevati;
-- corretto l'avviso per nuove attività con ricavi annualizzati oltre 85.000 euro ma ricavi effettivi sotto la soglia di uscita immediata;
-- aggiunti `.gitattributes`, CODEOWNERS, pin SHA delle Actions e allowlist degli install script npm; riallineata la policy Dependabot agli aggiornamenti di sola sicurezza;
-- rimossa la richiesta runtime a Google Fonts self-hostando Newsreader nel bundle, in coerenza con l'architettura local-first;
-- ripristinata la type safety dopo gli aggiornamenti delle dipendenze e di TypeScript 6 (tipizzazione esplicita delle varianti Motion, gestione nullable dei callback Base UI Select, formatter Recharts tolleranti ai valori undefined, narrowing corretto nella paginazione preventivi, dichiarazione tipo per import CSS side-effect e generics Zustand persist allineati allo stato parzializzato);
-- aggiornati TypeScript 5.8 → 6.0, ESLint 9 → 10 e `@eslint/js` 9 → 10; migrato `eslint-plugin-import` → `eslint-plugin-import-x` (supporto ESLint 10), con adeguamento di `eslint.config.js`;
-- aggiornati i contributi INPS artigiani e commercianti ai valori 2026 (minimale 18.808 €, contributo fisso 4.521,36 € / 4.611,64 €) secondo la Circolare INPS 14/2026;
-- introdotte l'aliquota IVS aggiuntiva del +1% sul reddito oltre 56.224 € e l'applicazione del massimale contributivo annuo;
-- migliorato il confronto con il regime ordinario aggiungendo la detrazione per redditi di lavoro autonomo (art. 13 TUIR) e documentando l'aliquota media delle addizionali;
-- corretta l'incoerenza del grafico del calcolatore quando si inseriscono manualmente i contributi versati;
-- corretta la data della terza rata fissa INPS nella pagina contributi (16 novembre 2026);
-- reso deterministico lo smoke test E2E restringendo i link alla navigazione, rimuovendo l'ambiguità con le card della home;
-- allineate documentazione (ADR assunzioni fiscali) e pagina informativa ai dati 2026;
-- uniformata la formattazione del codice sorgente con Prettier;
-- risolte 12 vulnerabilità `npm audit` locali aggiornando le dipendenze nei range consentiti;
-- aggiunti header HTTP di sicurezza al deployment Vercel (CSP, anti-framing, anti-MIME-sniffing, referrer e permissions policy), con test di regressione sulla configurazione;
-- migliorata l'accessibilità della navigazione e dell'anteprima preventivo con nome accessibile del toggle tema mobile, `aria-current` sulle route attive e scope espliciti sulle intestazioni della tabella;
-- rispettata la preferenza `prefers-reduced-motion` nelle animazioni Motion, nella transizione del tema e nel fallback CSS.
+- removed the unused devDependencies `@types/express` (no Express usage in the project) and `autoprefixer` (the project has no PostCSS pipeline: Tailwind CSS v4 runs through `@tailwindcss/vite`), removing 14 packages from the install tree;
+- added `bugs` and `keywords` metadata in `package.json`, aligned with the repository GitHub topics;
+- added `repository-code` and `date-released` to `CITATION.cff` and aligned the citable version;
+- ignored `.playwright-mcp/` and `.vercel/` so local tooling artifacts do not land in the main branch;
+- extended the README with a link to the published web app, a Vercel deployment section, and the repository layout;
+- rewrote `AGENTS.md` as a complete operating guide for agents and maintainers (architecture, verified commands, generated files, sensitive fiscal areas, versioning, release, and deployment);
+- added `CITATION.cff` to the release checklist;
+- updated the development and CI runtime from end-of-life Node.js 20 to Node.js 24 LTS, with `.nvmrc`, `engines` constraints, declared npm, and aligned Node types;
+- migrated declarative routing from `react-router-dom` 7 to `react-router` 8, removing the security alert related to unused RSC paths;
+- fixed the reverse revenue calculation so it respects the INPS cap also for high targets;
+- fixed the warning for new businesses with annualized revenue above EUR 85,000 but actual revenue below the immediate-exit threshold;
+- added `.gitattributes`, CODEOWNERS, Actions SHA pins, and the npm install-script allowlist; realigned the Dependabot policy to security-only updates;
+- removed the runtime request to Google Fonts by self-hosting Newsreader in the bundle, consistent with the local-first architecture;
+- restored type safety after dependency and TypeScript 6 updates (explicit Motion variant typing, nullable Base UI Select callback handling, Recharts formatters tolerant of undefined values, correct narrowing in quote pagination, type declaration for side-effect CSS imports, and Zustand persist generics aligned with the partial state);
+- updated TypeScript 5.8 to 6.0, ESLint 9 to 10, and `@eslint/js` 9 to 10; migrated `eslint-plugin-import` to `eslint-plugin-import-x` (ESLint 10 support), adjusting `eslint.config.js`;
+- updated artisan and merchant INPS contributions to 2026 values (minimum EUR 18,808, fixed contribution EUR 4,521.36 / EUR 4,611.64) per INPS Circular 14/2026;
+- introduced the additional +1% IVS rate on income above EUR 56,224 and the annual contribution cap;
+- improved the ordinary regime comparison by adding the self-employment income deduction (article 13 TUIR) and documenting the average surtax rate;
+- fixed the calculator chart inconsistency when contributions paid are entered manually;
+- fixed the third fixed INPS installment date on the contributions page (16 November 2026);
+- made the E2E smoke test deterministic by scoping links to navigation and removing ambiguity with home cards;
+- aligned documentation (fiscal assumptions ADR) and the information page with 2026 data;
+- standardized source formatting with Prettier;
+- resolved 12 local `npm audit` vulnerabilities by updating dependencies within allowed ranges;
+- added HTTP security headers to the Vercel deployment (CSP, anti-framing, anti-MIME-sniffing, referrer, and permissions policy), with regression tests on the configuration;
+- improved navigation and quote preview accessibility with an accessible name for the mobile theme toggle, `aria-current` on active routes, and explicit scopes on table headers;
+- respected `prefers-reduced-motion` in Motion animations, the theme transition, and the CSS fallback.
 
 ## [1.0.0] - 2026-05-03
 
-- aggiunta governance GitHub con Dependabot, Dependency Review, template issue, template pull request e Code of Conduct;
-- irrigidita la CI con permessi minimi, concurrency e test Playwright inclusi nel flusso `npm run ci`;
-- aggiornate le GitHub Actions ufficiali a major compatibili con runtime Node 24;
-- aggiornate README, CONTRIBUTING, SECURITY, architettura e AGENTS per documentare workflow npm, E2E e manutenzione supply-chain;
-- corrette le scadenze INPS 2026 mostrate nella pagina contributi;
-- centralizzata la normalizzazione degli input numerici non negativi nei calcolatori;
-- aggiornate dipendenze npm entro i range patch/minor consentiti dal progetto.
+- added GitHub governance with Dependabot, Dependency Review, issue templates, pull request template, and Code of Conduct;
+- hardened CI with minimal permissions, concurrency, and Playwright tests included in `npm run ci`;
+- updated official GitHub Actions to majors compatible with Node 24 runtime;
+- updated README, CONTRIBUTING, SECURITY, architecture, and AGENTS to document the npm workflow, E2E tests, and supply-chain maintenance;
+- fixed the 2026 INPS deadlines shown on the contributions page;
+- centralized non-negative numeric input normalization in the calculators;
+- updated npm dependencies within the project's allowed patch/minor ranges.
 
 ## [0.1.0] - 2026-04-17
 
-Prima release documentata del repository su `main`.
+First documented release of the repository on `main`.
 
-- allineati metadata di release e versionamento del pacchetto a `0.1.0`;
-- verificato il packaging del progetto: EasyPIVA è una web app Vite/React client-side, non una VS Code extension, quindi non prevede icone Marketplace o artefatti `.vsix`;
-- aggiornate README e note di repository per chiarire branding, stato del progetto, processo di verifica e assenza di branch/PR aperte da integrare;
-- ignorato `tsconfig.tsbuildinfo` per evitare rumore nel branch principale dovuto agli artefatti locali di TypeScript.
-- corretta la semantica dei contributi nel calcolo forfettario, con risultati coerenti tra calcolatore, confronto tra regimi e target netto;
-- reso esplicito quando il forfettario non è più disponibile oltre soglia, bloccando l'export PDF della simulazione non valida;
-- irrigidito il flusso del preventivo: validazione obbligatoria prima dell'export, warning visibile in caso di autosalvataggio fallito e dipendenza `html2canvas` dichiarata esplicitamente;
-- migliorata la resa del preventivo esportato con etichette leggibili per data e regime IVA, aggiungendo copertura test per regressioni fiscali, preview e disclaimer iniziale.
+- aligned release metadata and package versioning to `0.1.0`;
+- verified project packaging: EasyPIVA is a client-side Vite/React web app, not a VS Code extension, so it has no Marketplace icons or `.vsix` artifacts;
+- updated README and repository notes to clarify branding, project status, verification process, and the absence of open branches or pull requests to integrate;
+- ignored `tsconfig.tsbuildinfo` to avoid noise in the main branch from local TypeScript artifacts;
+- fixed contribution semantics in the flat-rate calculation, with consistent results across calculator, regime comparison, and target net;
+- made explicit when the flat-rate regime is no longer available above the threshold, blocking PDF export of an invalid simulation;
+- hardened the quote flow: mandatory validation before export, visible warning when autosave fails, and explicit `html2canvas` dependency declaration;
+- improved exported quote rendering with readable date and VAT regime labels, adding test coverage for fiscal regressions, preview, and initial disclaimer.
